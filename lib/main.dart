@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/account_screen.dart';
 import 'screens/auth_screen.dart';
+import 'screens/invitations_screen.dart';
 import 'screens/itinerary_screen.dart';
+import 'screens/trip_members_screen.dart';
 import 'screens/trips_screen.dart';
 import 'services/auth_service.dart';
+import 'services/collaboration_repository.dart';
 import 'services/itinerary_repository.dart';
 import 'services/profile_repository.dart';
 import 'services/trip_repository.dart';
@@ -31,6 +34,7 @@ Future<void> main() async {
         profiles: FirestoreProfileRepository(firestore),
         trips: FirestoreTripRepository(firestore),
         itineraries: FirestoreItineraryRepository(firestore),
+        collaboration: FirestoreCollaborationRepository(firestore),
       ),
     );
   } catch (_) {
@@ -45,12 +49,14 @@ class TropicaGuideApp extends StatelessWidget {
     required this.profiles,
     required this.trips,
     this.itineraries,
+    this.collaboration,
   });
 
   final AuthService auth;
   final ProfileRepository profiles;
   final TripRepository trips;
   final ItineraryRepository? itineraries;
+  final CollaborationRepository? collaboration;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +109,7 @@ class TropicaGuideApp extends StatelessWidget {
             profiles: profiles,
             trips: trips,
             itineraries: itineraries,
+            collaboration: collaboration,
             user: user,
           );
         },
@@ -119,12 +126,14 @@ class SignedInHome extends StatefulWidget {
     required this.trips,
     required this.user,
     this.itineraries,
+    this.collaboration,
   });
 
   final AuthService auth;
   final ProfileRepository profiles;
   final TripRepository trips;
   final ItineraryRepository? itineraries;
+  final CollaborationRepository? collaboration;
   final AuthUser user;
 
   @override
@@ -134,26 +143,78 @@ class SignedInHome extends StatefulWidget {
 class _SignedInHomeState extends State<SignedInHome> {
   int _selected = 0;
 
-  void _openTrip(String tripId) {
-    final repository = widget.itineraries;
+  Future<void> _openTrip(String tripId) async {
+    final itineraries = widget.itineraries;
+    final collaboration = widget.collaboration;
 
-    if (repository == null) {
+    if (itineraries == null) {
       return;
     }
 
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (context) => ItineraryScreen(
-          uid: widget.user.uid,
-          tripId: tripId,
-          repository: repository,
+    String? destination = 'itinerary';
+
+    if (collaboration != null) {
+      destination = await showModalBottomSheet<String>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) {
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.event_note_outlined),
+                  title: const Text('Open itinerary'),
+                  onTap: () {
+                    Navigator.pop(context, 'itinerary');
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.group_outlined),
+                  title: const Text('Trip members'),
+                  onTap: () {
+                    Navigator.pop(context, 'members');
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+
+    if (!mounted || destination == null) {
+      return;
+    }
+
+    if (destination == 'members' && collaboration != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (context) => TripMembersScreen(
+            uid: widget.user.uid,
+            tripId: tripId,
+            collaboration: collaboration,
+            itineraries: itineraries,
+          ),
         ),
-      ),
-    );
+      );
+    } else {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (context) => ItineraryScreen(
+            uid: widget.user.uid,
+            tripId: tripId,
+            repository: itineraries,
+          ),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final collaboration = widget.collaboration;
+
     return Scaffold(
       body: IndexedStack(
         index: _selected,
@@ -161,13 +222,20 @@ class _SignedInHomeState extends State<SignedInHome> {
           TripsScreen(
             uid: widget.user.uid,
             trips: widget.trips,
-            onOpenTrip: widget.itineraries == null ? null : _openTrip,
+            onOpenTrip: widget.itineraries == null
+                ? null
+                : _openTrip,
           ),
           AccountScreen(
             auth: widget.auth,
             profiles: widget.profiles,
             user: widget.user,
           ),
+          if (collaboration != null)
+            InvitationsScreen(
+              uid: widget.user.uid,
+              repository: collaboration,
+            ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -175,15 +243,20 @@ class _SignedInHomeState extends State<SignedInHome> {
         onDestinationSelected: (value) {
           setState(() => _selected = value);
         },
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.luggage_outlined),
             label: 'Trips',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline),
             label: 'Profile',
           ),
+          if (collaboration != null)
+            const NavigationDestination(
+              icon: Icon(Icons.mail_outline),
+              label: 'Invitations',
+            ),
         ],
       ),
     );
