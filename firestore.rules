@@ -6,6 +6,11 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    function validId(value) {
+      return value is string
+        && value.matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+
     function validProfile(data) {
       return data.keys().hasAll([
           'displayName', 'revision', 'createdAt', 'updatedAt'
@@ -36,14 +41,10 @@ service cloud.firestore {
           'Food', 'Culture', 'Nature', 'Shopping', 'Entertainment'
         ])
         && data.interests.size() == data.interests.toSet().size()
-        && (
-          data.dailyBudgetCents == null ||
-          (
-            data.dailyBudgetCents is int &&
-            data.dailyBudgetCents >= 0 &&
-            data.dailyBudgetCents <= 9007199254740991
-          )
-        )
+        && (data.dailyBudgetCents == null ||
+          (data.dailyBudgetCents is int &&
+           data.dailyBudgetCents >= 0 &&
+           data.dailyBudgetCents <= 9007199254740991))
         && data.requiresStepFree is bool
         && data.sharePlanningPreferences is bool
         && data.revision is int
@@ -67,6 +68,86 @@ service cloud.firestore {
 
       return profile.revision == revision
         && profile.updatedAt == request.time;
+    }
+
+    function isTripMember(tripId) {
+      return request.auth != null
+        && request.auth.uid in get(
+          /databases/$(database)/documents/trips/$(tripId)
+        ).data.memberIds;
+    }
+
+    function canEditTrip(tripId) {
+      let member = get(
+        /databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid)
+      ).data;
+
+      return isTripMember(tripId)
+        && member.invitationStatus == 'accepted'
+        && member.role in ['owner', 'editor'];
+    }
+
+    function validStopInput(stop) {
+      return stop is map
+        && stop.keys().hasAll([
+          'activityId', 'title', 'date', 'startMinute',
+          'durationMinutes', 'costCents'
+        ])
+        && stop.keys().hasOnly([
+          'activityId', 'title', 'date', 'startMinute',
+          'durationMinutes', 'costCents'
+        ])
+        && validId(stop.activityId)
+        && stop.title is string
+        && stop.title.size() >= 1
+        && stop.title.size() <= 120
+        && stop.date is string
+        && stop.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && stop.startMinute is int
+        && stop.startMinute >= 0
+        && stop.startMinute < 1440
+        && stop.durationMinutes is int
+        && stop.durationMinutes >= 1
+        && stop.startMinute + stop.durationMinutes <= 1440
+        && stop.costCents is int
+        && stop.costCents >= 0
+        && stop.costCents <= 9007199254740991;
+    }
+
+    function validItineraryPayload(action, payload) {
+      return payload is map && (
+        (
+          action == 'add'
+          && payload.keys().hasAll(['stop'])
+          && payload.keys().hasOnly(['stop'])
+          && validStopInput(payload.stop)
+        )
+        ||
+        (
+          action == 'update'
+          && payload.keys().hasAll(['stopId', 'stop'])
+          && payload.keys().hasOnly(['stopId', 'stop'])
+          && validId(payload.stopId)
+          && validStopInput(payload.stop)
+        )
+        ||
+        (
+          action == 'remove'
+          && payload.keys().hasAll(['stopId'])
+          && payload.keys().hasOnly(['stopId'])
+          && validId(payload.stopId)
+        )
+        ||
+        (
+          action == 'reorder'
+          && payload.keys().hasAll(['orderedStopIds'])
+          && payload.keys().hasOnly(['orderedStopIds'])
+          && payload.orderedStopIds is list
+          && payload.orderedStopIds.size() <= 8
+          && payload.orderedStopIds.size()
+            == payload.orderedStopIds.toSet().size()
+        )
+      );
     }
 
     match /users/{uid} {
@@ -130,15 +211,47 @@ service cloud.firestore {
         && request.resource.data.payload.budgetCents <= 9007199254740991;
     }
 
+    match /users/{uid}/itineraryRequests/{requestId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && validId(requestId)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && validId(request.resource.data.tripId)
+        && request.resource.data.expectedRevision is int
+        && request.resource.data.expectedRevision >= 1
+        && request.resource.data.expectedRevision < 9007199254740991
+        && request.resource.data.action in [
+          'add', 'update', 'remove', 'reorder'
+        ]
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && validItineraryPayload(
+          request.resource.data.action,
+          request.resource.data.payload
+        )
+        && canEditTrip(request.resource.data.tripId);
+    }
+
     match /trips/{tripId} {
       allow read: if request.auth != null
         && request.auth.uid in resource.data.memberIds;
 
       match /members/{memberId} {
-        allow read: if request.auth != null
-          && request.auth.uid in get(
-            /databases/$(database)/documents/trips/$(tripId)
-          ).data.memberIds;
+        allow read: if isTripMember(tripId);
+      }
+
+      match /stops/{stopId} {
+        allow read: if isTripMember(tripId);
       }
     }
 
