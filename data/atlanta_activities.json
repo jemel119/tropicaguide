@@ -1,0 +1,62 @@
+[
+  {
+    "id": "piedmont-park-walk",
+    "title": "Piedmont Park walk",
+    "description": "Walk through Piedmont Park. General park access is free; parking and optional purchases are excluded. The duration and map pin are planning estimates. Confirm the route and accessibility before visiting.",
+    "destinationId": "atlanta",
+    "category": "Nature",
+    "latitude": 33.7851,
+    "longitude": -84.3738,
+    "estimatedCostCents": 0,
+    "durationMinutes": 60,
+    "stepFree": null,
+    "available": true,
+    "verifiedAt": "2026-12-02T00:00:00.000Z",
+    "sourceUrl": "https://piedmontpark.org/alerts-closures/"
+  },
+  {
+    "id": "beltline-eastside-walk",
+    "title": "Beltline Eastside Trail walk",
+    "description": "Explore part of the Eastside Trail on foot. This plan allocates no spending for the walk; rentals, transport, and purchases are excluded. The duration and map pin are planning estimates. Confirm route conditions and accessibility.",
+    "destinationId": "atlanta",
+    "category": "Nature",
+    "latitude": 33.7725,
+    "longitude": -84.3635,
+    "estimatedCostCents": 0,
+    "durationMinutes": 75,
+    "stepFree": null,
+    "available": true,
+    "verifiedAt": "2026-12-02T00:00:00.000Z",
+    "sourceUrl": "https://beltline.org/parks-trails/eastside-trail/"
+  },
+  {
+    "id": "ponce-market-meal",
+    "title": "Ponce City Market meal stop",
+    "description": "Choose a food option at Ponce City Market. USD 25 is a sample personal meal allowance, not a quoted menu price. The duration and map pin are planning estimates. Check individual vendors, opening hours, and accessibility.",
+    "destinationId": "atlanta",
+    "category": "Food",
+    "latitude": 33.7727,
+    "longitude": -84.3655,
+    "estimatedCostCents": 2500,
+    "durationMinutes": 60,
+    "stepFree": null,
+    "available": true,
+    "verifiedAt": "2026-12-02T00:00:00.000Z",
+    "sourceUrl": "https://poncecitymarket.com/"
+  },
+  {
+    "id": "ponce-market-browse",
+    "title": "Ponce City Market shop browsing",
+    "description": "Browse the shops at Ponce City Market. This plan allocates no shopping spend; purchases, parking, rooftop attractions, and events are excluded. The duration and map pin are planning estimates. Confirm shop hours and accessibility.",
+    "destinationId": "atlanta",
+    "category": "Shopping",
+    "latitude": 33.7727,
+    "longitude": -84.3655,
+    "estimatedCostCents": 0,
+    "durationMinutes": 45,
+    "stepFree": null,
+    "available": true,
+    "verifiedAt": "2026-12-02T00:00:00.000Z",
+    "sourceUrl": "https://poncecitymarket.com/"
+  }
+]
