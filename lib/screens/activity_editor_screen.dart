@@ -1,9 +1,13 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../models/discovery_activity.dart';
 import '../models/itinerary_stop.dart';
+import '../services/discovery_repository.dart';
 import '../services/itinerary_repository.dart';
 import '../services/profile_repository.dart';
 import '../services/trip_repository.dart';
+import 'discovery_screen.dart';
 
 class ActivityEditorScreen extends StatefulWidget {
   const ActivityEditorScreen({
@@ -11,11 +15,13 @@ class ActivityEditorScreen extends StatefulWidget {
     required this.itinerary,
     required this.activityId,
     this.existing,
+    this.discovery,
   });
 
   final TripItinerary itinerary;
   final String activityId;
   final ItineraryStop? existing;
+  final DiscoveryRepository? discovery;
 
   @override
   State<ActivityEditorScreen> createState() =>
@@ -31,6 +37,8 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
   late final TextEditingController _duration;
   late final TextEditingController _cost;
 
+  DiscoveryActivity? _selectedActivity;
+  bool _choosingActivity = false;
   String? _message;
 
   @override
@@ -86,18 +94,79 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
     return hours * 60 + minutes;
   }
 
+  Future<void> _browseActivities() async {
+    if (_choosingActivity || widget.existing != null) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    setState(() => _choosingActivity = true);
+
+    try {
+      final repository =
+          widget.discovery ??
+          FirestoreDiscoveryRepository(FirebaseFirestore.instance);
+
+      final activity = await Navigator.of(context)
+          .push<DiscoveryActivity>(
+            MaterialPageRoute(
+              builder: (context) => DiscoveryScreen(
+                repository: repository,
+                selectActivity: true,
+              ),
+            ),
+          );
+
+      if (!mounted || activity == null) {
+        return;
+      }
+
+      setState(() {
+        _selectedActivity = activity;
+        _title.text = activity.title;
+        _duration.text = '${activity.durationMinutes}';
+        _cost.text = _money(activity.estimatedCostCents);
+        _message = null;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _message =
+              'Activity discovery could not be opened. Please retry.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _choosingActivity = false);
+      }
+    }
+  }
+
+  void _useCustomActivity() {
+    setState(() {
+      _selectedActivity = null;
+      _title.clear();
+      _duration.text = '60';
+      _cost.text = '0.00';
+      _message = null;
+    });
+  }
+
   void _continue() {
-    if (!_form.currentState!.validate()) {
+    if (_choosingActivity || !_form.currentState!.validate()) {
       return;
     }
 
     FocusScope.of(context).unfocus();
 
     final existing = widget.existing;
+    final selected = _selectedActivity;
 
     final stop = ItineraryStop(
       id: existing?.id ?? widget.activityId,
-      activityId: existing?.activityId ?? widget.activityId,
+      activityId:
+          existing?.activityId ?? selected?.id ?? widget.activityId,
       title: _title.text.trim(),
       date: _date.text.trim(),
       startMinute: _parseTime(_time.text)!,
@@ -133,6 +202,7 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final editing = widget.existing != null;
+    final selected = _selectedActivity;
 
     return Scaffold(
       appBar: AppBar(
@@ -147,6 +217,30 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
               'Times use America/New_York. '
               'Costs are your planning estimates.',
             ),
+            if (!editing) ...[
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _choosingActivity ? null : _browseActivities,
+                icon: const Icon(Icons.search),
+                label: const Text('Browse activities'),
+              ),
+              if (selected != null) ...[
+                const SizedBox(height: 8),
+                Text('Selected from catalog: ${selected.title}'),
+                if (!selected.isFreshAt(DateTime.now()))
+                  const Text(
+                    'The catalog information needs confirmation. '
+                    'Check current prices, access, and availability.',
+                  ),
+                TextButton(
+                  onPressed: _useCustomActivity,
+                  child: const Text('Use a custom activity instead'),
+                ),
+              ] else
+                const Text(
+                  'Choose a catalog activity or enter your own details.',
+                ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _title,
@@ -261,7 +355,7 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
             ],
             const SizedBox(height: 24),
             FilledButton(
-              onPressed: _continue,
+              onPressed: _choosingActivity ? null : _continue,
               child: const Text('Continue'),
             ),
             const SizedBox(height: 8),
