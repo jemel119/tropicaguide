@@ -255,6 +255,11 @@ service cloud.firestore {
       }
     }
 
+    match /activities/{activityId} {
+      allow read: if request.auth != null
+        && resource.data.destinationId == 'atlanta';
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
