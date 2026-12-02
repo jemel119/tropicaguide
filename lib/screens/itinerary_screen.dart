@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/itinerary_stop.dart';
 import '../services/itinerary_repository.dart';
 import '../services/trip_repository.dart';
+import 'activity_editor_screen.dart';
 
 class ItineraryScreen extends StatefulWidget {
   const ItineraryScreen({
@@ -30,6 +31,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
 
   bool _loading = true;
   bool _busy = false;
+  bool _editing = false;
   bool _needsReload = false;
 
   String? _loadError;
@@ -94,6 +96,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
     return _itinerary?.canEdit == true &&
         !_loading &&
         !_busy &&
+        !_editing &&
         !_needsReload &&
         _loadError == null &&
         _pending == null;
@@ -156,6 +159,78 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
     }
   }
 
+  Future<void> _openEditor({ItineraryStop? existing}) async {
+    if (!_canChange) {
+      return;
+    }
+
+    final itinerary = _itinerary!;
+
+    if (existing == null && itinerary.stops.length >= 8) {
+      setState(() {
+        _message = 'The pilot supports up to eight itinerary activities.';
+      });
+      return;
+    }
+
+    final requestId = widget.repository.newRequestId(widget.uid);
+
+    setState(() => _editing = true);
+
+    ItineraryStop? result;
+
+    try {
+      result = await Navigator.of(context).push<ItineraryStop>(
+        MaterialPageRoute(
+          builder: (context) => ActivityEditorScreen(
+            itinerary: itinerary,
+            activityId: existing?.activityId ?? 'custom-$requestId',
+            existing: existing,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _editing = false);
+      }
+    }
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    if (!_canChange) {
+      setState(() {
+        _message =
+            'Your trip access or connection changed. '
+            'Reload the itinerary before trying again.';
+      });
+      return;
+    }
+
+    final stop = result;
+
+    await _submit(
+      ItineraryCommand(
+        id: requestId,
+        tripId: widget.tripId,
+        expectedRevision: itinerary.revision,
+        action: existing == null ? 'add' : 'update',
+        payload: {
+          if (existing != null) 'stopId': existing.id,
+          'stop': {
+            'activityId': stop.activityId,
+            'title': stop.title,
+            'date': stop.date,
+            'startMinute': stop.startMinute,
+            'durationMinutes': stop.durationMinutes,
+            'costCents': stop.costCents,
+          },
+        },
+      ),
+    );
+  }
+
   Future<void> _reorder(int oldIndex, int newIndex) async {
     if (!_canChange) {
       return;
@@ -193,25 +268,37 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
 
     final itinerary = _itinerary!;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Remove activity?'),
-          content: Text('Remove "${stop.title}" from this itinerary?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+    setState(() => _editing = true);
+
+    bool? confirmed;
+
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: const Text('Remove activity?'),
+            content: Text(
+              'Remove "${stop.title}" from this itinerary?',
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Remove'),
-            ),
-          ],
-        );
-      },
-    );
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Remove'),
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _editing = false);
+      }
+    }
 
     if (!mounted || confirmed != true || !_canChange) {
       return;
@@ -253,7 +340,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
     final itinerary = _itinerary;
 
     return PopScope(
-      canPop: !_busy && _pending == null,
+      canPop: !_busy && !_editing && _pending == null,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && mounted) {
           setState(() {
@@ -268,7 +355,9 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
           actions: [
             IconButton(
               tooltip: 'Reload itinerary',
-              onPressed: _busy || _loading ? null : _listen,
+              onPressed: _busy || _loading || _editing
+                  ? null
+                  : _listen,
               icon: const Icon(Icons.refresh),
             ),
           ],
@@ -309,6 +398,21 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                       ),
                     if (!itinerary.canEdit)
                       const Text('You have view-only access.'),
+                    if (itinerary.canEdit) ...[
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: _canChange &&
+                                itinerary.stops.length < 8
+                            ? () => _openEditor()
+                            : null,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add activity'),
+                      ),
+                      if (itinerary.stops.length >= 8)
+                        const Text(
+                          'The eight-activity pilot limit has been reached.',
+                        ),
+                    ],
                   ],
                   if (_message != null) ...[
                     const SizedBox(height: 12),
@@ -358,7 +462,12 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                       child: Text('No activities scheduled yet.'),
                     )
                   : ReorderableListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        0,
+                        16,
+                        24,
+                      ),
                       buildDefaultDragHandles: false,
                       itemCount: itinerary.stops.length,
                       onReorder: _reorder,
@@ -381,7 +490,8 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                             subtitle: Text(
                               '${stop.date} · '
                               '${stop.startLabel}–${stop.endLabel}\n'
-                              'Estimated cost: USD ${_money(stop.costCents)}',
+                              'Estimated cost: '
+                              'USD ${_money(stop.costCents)}',
                             ),
                             trailing: itinerary.canEdit
                                 ? PopupMenuButton<String>(
@@ -389,6 +499,9 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                                     enabled: _canChange,
                                     onSelected: (action) {
                                       switch (action) {
+                                        case 'edit':
+                                          _openEditor(existing: stop);
+                                          break;
                                         case 'up':
                                           _moveOneStep(index, -1);
                                           break;
@@ -401,6 +514,10 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                                       }
                                     },
                                     itemBuilder: (context) => [
+                                      const PopupMenuItem(
+                                        value: 'edit',
+                                        child: Text('Edit activity'),
+                                      ),
                                       if (index > 0)
                                         const PopupMenuItem(
                                           value: 'up',
