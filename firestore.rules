@@ -213,6 +213,58 @@ service cloud.firestore {
       );
     }
 
+    function validPackingPayload(action, payload) {
+      return payload is map && (
+        (
+          action == 'add'
+          && payload.keys().hasAll(['label', 'quantity'])
+          && payload.keys().hasOnly(['label', 'quantity'])
+          && payload.label is string
+          && payload.label.size() >= 1
+          && payload.label.size() <= 120
+          && payload.quantity is int
+          && payload.quantity >= 1
+          && payload.quantity <= 999
+        )
+        ||
+        (
+          action == 'setPacked'
+          && payload.keys().hasAll(['itemId', 'packed'])
+          && payload.keys().hasOnly(['itemId', 'packed'])
+          && validId(payload.itemId)
+          && payload.packed is bool
+        )
+        ||
+        (
+          action == 'setQuantity'
+          && payload.keys().hasAll(['itemId', 'quantity'])
+          && payload.keys().hasOnly(['itemId', 'quantity'])
+          && validId(payload.itemId)
+          && payload.quantity is int
+          && payload.quantity >= 1
+          && payload.quantity <= 999
+        )
+        ||
+        (
+          action == 'assign'
+          && payload.keys().hasAll(['itemId', 'assignedTo'])
+          && payload.keys().hasOnly(['itemId', 'assignedTo'])
+          && validId(payload.itemId)
+          && (
+            payload.assignedTo == null
+            || validId(payload.assignedTo)
+          )
+        )
+        ||
+        (
+          action == 'remove'
+          && payload.keys().hasAll(['itemId'])
+          && payload.keys().hasOnly(['itemId'])
+          && validId(payload.itemId)
+        )
+      );
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid);
 
@@ -330,18 +382,67 @@ service cloud.firestore {
         && validCollaborationPayload(request.resource.data, uid);
     }
 
-    match /trips/{tripId} {
-      allow read: if request.auth != null
-        && request.auth.uid in resource.data.memberIds;
+    match /users/{uid}/packingRequests/{requestId} {
+      allow read: if isOwner(uid);
 
-      match /members/{memberId} {
-        allow read: if isTripMember(tripId);
-      }
-
-      match /stops/{stopId} {
-        allow read: if isTripMember(tripId);
-      }
+      allow create: if isOwner(uid)
+        && validId(requestId)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && validId(request.resource.data.tripId)
+        && request.resource.data.action in [
+          'add', 'setPacked', 'setQuantity', 'assign', 'remove'
+        ]
+        && (
+          (
+            request.resource.data.action == 'add'
+            && request.resource.data.expectedRevision == null
+          )
+          ||
+          (
+            request.resource.data.action != 'add'
+            && request.resource.data.expectedRevision is int
+            && request.resource.data.expectedRevision >= 1
+            && request.resource.data.expectedRevision < 9007199254740991
+          )
+        )
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && validPackingPayload(
+          request.resource.data.action,
+          request.resource.data.payload
+        )
+        && canEditTrip(request.resource.data.tripId);
     }
+
+      match /trips/{tripId} {
+        allow read: if request.auth != null
+          && request.auth.uid in resource.data.memberIds;
+
+        match /members/{memberId} {
+          allow read: if isTripMember(tripId);
+        }
+
+        match /stops/{stopId} {
+          allow read: if isTripMember(tripId);
+        }
+
+        match /packing/{documentId} {
+          allow read: if isTripMember(tripId);
+        }
+
+        match /packingItems/{itemId} {
+          allow read: if isTripMember(tripId);
+        }
+      }
 
     match /activities/{activityId} {
       allow read: if request.auth != null

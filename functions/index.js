@@ -7,6 +7,7 @@ const { processItineraryRequest } = require("./itinerary_commands");
 const {
   processCollaborationRequest,
 } = require("./collaboration_commands");
+const { processPackingRequest } = require("./packing_commands");
 
 initializeApp();
 
@@ -66,6 +67,24 @@ exports.manageCollaboration = onDocumentCreated(
     }
 
     await processCollaborationRequest(
+      getFirestore(),
+      event.params.uid,
+      event.params.requestId,
+    );
+  },
+);
+
+exports.updatePacking = onDocumentCreated(
+  {
+    ...options,
+    document: "users/{uid}/packingRequests/{requestId}",
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    await processPackingRequest(
       getFirestore(),
       event.params.uid,
       event.params.requestId,
