@@ -17,9 +17,7 @@ Future<void> main() async {
       );
     }
 
-    runApp(
-      TropicaGuideApp(auth: FirebaseAuthService(FirebaseAuth.instance)),
-    );
+    runApp(TropicaGuideApp(auth: FirebaseAuthService(FirebaseAuth.instance)));
   } catch (_) {
     runApp(const StartupFailureApp());
   }
@@ -70,11 +68,7 @@ class TropicaGuideApp extends StatelessWidget {
           final user = snapshot.data;
           if (user == null) return AuthScreen(auth: auth);
 
-          return AccountScreen(
-            key: ValueKey(user.uid),
-            auth: auth,
-            user: user,
-          );
+          return AccountScreen(key: ValueKey(user.uid), auth: auth, user: user);
         },
       ),
     );

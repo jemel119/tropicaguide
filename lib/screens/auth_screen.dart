@@ -113,7 +113,10 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(_title, style: Theme.of(context).textTheme.headlineMedium),
+                    Text(
+                      _title,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: _email,
@@ -124,7 +127,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       decoration: const InputDecoration(labelText: 'Email'),
                       validator: (value) {
                         final email = value?.trim() ?? '';
-                        if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+                        if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                            .hasMatch(email)) {
                           return 'Enter a valid email address.';
                         }
                         return null;
@@ -146,12 +150,16 @@ class _AuthScreenState extends State<AuthScreen> {
                         decoration: InputDecoration(
                           labelText: 'Password',
                           suffixIcon: IconButton(
-                            tooltip: _obscure ? 'Show password' : 'Hide password',
+                            tooltip: _obscure
+                                ? 'Show password'
+                                : 'Hide password',
                             onPressed: _busy
                                 ? null
                                 : () => setState(() => _obscure = !_obscure),
                             icon: Icon(
-                              _obscure ? Icons.visibility : Icons.visibility_off,
+                              _obscure
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
                             ),
                           ),
                         ),
@@ -184,10 +192,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ],
                     if (_message != null) ...[
                       const SizedBox(height: 16),
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(_message!),
-                      ),
+                      Semantics(liveRegion: true, child: Text(_message!)),
                     ],
                     const SizedBox(height: 24),
                     FilledButton(

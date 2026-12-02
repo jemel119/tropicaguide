@@ -2,11 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthUser {
-  const AuthUser({
-    required this.uid,
-    required this.email,
-    this.displayName,
-  });
+  const AuthUser({required this.uid, required this.email, this.displayName});
 
   final String uid;
   final String? email;
@@ -118,14 +114,14 @@ class FirebaseAuthService implements AuthService {
   }
 
   String _firebaseMessage(String code) => switch (code) {
-    'invalid-credential' || 'wrong-password' || 'user-not-found' =>
-      'The email or password is incorrect.',
+    'invalid-credential' ||
+    'wrong-password' ||
+    'user-not-found' => 'The email or password is incorrect.',
     'email-already-in-use' => 'An account already uses this email.',
     'invalid-email' => 'Enter a valid email address.',
     'weak-password' || 'password-does-not-meet-requirements' =>
       'Choose a stronger password that meets the account requirements.',
-    'network-request-failed' =>
-      'Check your internet connection and try again.',
+    'network-request-failed' => 'Check your internet connection and try again.',
     'too-many-requests' => 'Too many attempts. Please try again later.',
     'user-disabled' => 'This account is disabled.',
     'operation-not-allowed' => 'This sign-in method is currently unavailable.',

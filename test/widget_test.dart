@@ -60,9 +60,7 @@ void main() {
   });
 
   Future<void> openForm(WidgetTester tester) async {
-    await tester.pumpWidget(
-      MaterialApp(home: AuthScreen(auth: auth)),
-    );
+    await tester.pumpWidget(MaterialApp(home: AuthScreen(auth: auth)));
   }
 
   testWidgets('Invalid email does not request sign-in', (tester) async {
@@ -110,7 +108,9 @@ void main() {
     expect(find.text('The passwords do not match.'), findsOneWidget);
   });
 
-  testWidgets('An unfinished request cannot be submitted twice', (tester) async {
+  testWidgets('An unfinished request cannot be submitted twice', (
+    tester,
+  ) async {
     auth.pending = Completer<void>();
     await openForm(tester);
     await tester.enterText(
@@ -130,7 +130,9 @@ void main() {
   });
 
   testWidgets('Failed sign-in shows a recoverable message', (tester) async {
-    auth.failure = const AuthFailure('Check your internet connection and try again.');
+    auth.failure = const AuthFailure(
+      'Check your internet connection and try again.',
+    );
     await openForm(tester);
     await tester.enterText(
       find.byType(TextFormField).first,
@@ -142,9 +144,9 @@ void main() {
 
     expect(find.text(auth.failure!.message), findsOneWidget);
     expect(
-      tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Sign in'),
-      ).onPressed,
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Sign in'))
+          .onPressed,
       isNotNull,
     );
   });
@@ -154,10 +156,7 @@ void main() {
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
     expect(find.byType(TextFormField), findsOneWidget);
-    await tester.enterText(
-      find.byType(TextFormField),
-      'traveler@example.com',
-    );
+    await tester.enterText(find.byType(TextFormField), 'traveler@example.com');
     await tester.tap(find.widgetWithText(FilledButton, 'Reset password'));
     await tester.pumpAndSettle();
 
@@ -170,7 +169,9 @@ void main() {
     );
   });
 
-  testWidgets('Auth state changes open and close the account screen', (tester) async {
+  testWidgets('Auth state changes open and close the account screen', (
+    tester,
+  ) async {
     await tester.pumpWidget(TropicaGuideApp(auth: auth));
     auth.changes.add(null);
     await tester.pumpAndSettle();

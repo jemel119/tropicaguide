@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({
-    super.key,
-    required this.auth,
-    required this.user,
-  });
+  const AccountScreen({super.key, required this.auth, required this.user});
 
   final AuthService auth;
   final AuthUser user;
@@ -48,7 +44,10 @@ class _AccountScreenState extends State<AccountScreen> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text('Your account', style: Theme.of(context).textTheme.headlineMedium),
+          Text(
+            'Your account',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           const SizedBox(height: 16),
           if (widget.user.displayName?.isNotEmpty ?? false)
             Text(widget.user.displayName!),
