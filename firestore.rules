@@ -7,8 +7,12 @@ service cloud.firestore {
     }
 
     function validProfile(data) {
-      return data.keys().hasAll(['displayName', 'revision', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['displayName', 'revision', 'createdAt', 'updatedAt'])
+      return data.keys().hasAll([
+          'displayName', 'revision', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'displayName', 'revision', 'createdAt', 'updatedAt'
+        ])
         && data.displayName is string
         && data.displayName.size() >= 2
         && data.displayName.size() <= 60
@@ -32,10 +36,14 @@ service cloud.firestore {
           'Food', 'Culture', 'Nature', 'Shopping', 'Entertainment'
         ])
         && data.interests.size() == data.interests.toSet().size()
-        && (data.dailyBudgetCents == null ||
-          (data.dailyBudgetCents is int &&
-           data.dailyBudgetCents >= 0 &&
-           data.dailyBudgetCents <= 9007199254740991))
+        && (
+          data.dailyBudgetCents == null ||
+          (
+            data.dailyBudgetCents is int &&
+            data.dailyBudgetCents >= 0 &&
+            data.dailyBudgetCents <= 9007199254740991
+          )
+        )
         && data.requiresStepFree is bool
         && data.sharePlanningPreferences is bool
         && data.revision is int
@@ -47,23 +55,29 @@ service cloud.firestore {
       let prefs = getAfter(
         /databases/$(database)/documents/users/$(uid)/private/preferences
       ).data;
-      return prefs.revision == revision && prefs.updatedAt == request.time;
+
+      return prefs.revision == revision
+        && prefs.updatedAt == request.time;
     }
 
     function profileMatches(uid, revision) {
       let profile = getAfter(
         /databases/$(database)/documents/users/$(uid)
       ).data;
-      return profile.revision == revision && profile.updatedAt == request.time;
+
+      return profile.revision == revision
+        && profile.updatedAt == request.time;
     }
 
     match /users/{uid} {
       allow read: if isOwner(uid);
+
       allow create: if isOwner(uid)
         && validProfile(request.resource.data)
         && request.resource.data.revision == 1
         && request.resource.data.createdAt == request.time
         && preferencesMatch(uid, 1);
+
       allow update: if isOwner(uid)
         && validProfile(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
@@ -72,14 +86,59 @@ service cloud.firestore {
 
       match /private/preferences {
         allow read: if isOwner(uid);
+
         allow create: if isOwner(uid)
           && validPreferences(request.resource.data)
           && request.resource.data.revision == 1
           && profileMatches(uid, 1);
+
         allow update: if isOwner(uid)
           && validPreferences(request.resource.data)
           && request.resource.data.revision == resource.data.revision + 1
           && profileMatches(uid, request.resource.data.revision);
+      }
+    }
+
+    match /users/{uid}/tripRequests/{requestId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'status', 'payload', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'status', 'payload', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.payload is map
+        && request.resource.data.payload.keys().hasAll([
+          'title', 'startDate', 'endDate', 'budgetCents'
+        ])
+        && request.resource.data.payload.keys().hasOnly([
+          'title', 'startDate', 'endDate', 'budgetCents'
+        ])
+        && request.resource.data.payload.title is string
+        && request.resource.data.payload.title.size() >= 2
+        && request.resource.data.payload.title.size() <= 80
+        && request.resource.data.payload.startDate is string
+        && request.resource.data.payload.endDate is string
+        && request.resource.data.payload.budgetCents is int
+        && request.resource.data.payload.budgetCents >= 0
+        && request.resource.data.payload.budgetCents <= 9007199254740991;
+    }
+
+    match /trips/{tripId} {
+      allow read: if request.auth != null
+        && request.auth.uid in resource.data.memberIds;
+
+      match /members/{memberId} {
+        allow read: if request.auth != null
+          && request.auth.uid in get(
+            /databases/$(database)/documents/trips/$(tripId)
+          ).data.memberIds;
       }
     }
 

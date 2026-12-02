@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/account_screen.dart';
 import 'screens/auth_screen.dart';
+import 'screens/trips_screen.dart';
 import 'services/auth_service.dart';
 import 'services/profile_repository.dart';
+import 'services/trip_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +25,7 @@ Future<void> main() async {
       TropicaGuideApp(
         auth: FirebaseAuthService(FirebaseAuth.instance),
         profiles: FirestoreProfileRepository(FirebaseFirestore.instance),
+        trips: FirestoreTripRepository(FirebaseFirestore.instance),
       ),
     );
   } catch (_) {
@@ -35,10 +38,12 @@ class TropicaGuideApp extends StatelessWidget {
     super.key,
     required this.auth,
     required this.profiles,
+    required this.trips,
   });
 
   final AuthService auth;
   final ProfileRepository profiles;
+  final TripRepository trips;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +65,8 @@ class TropicaGuideApp extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'Your account could not be loaded. Please reopen the app.',
+                    'Your account could not be loaded. '
+                    'Please reopen the app.',
                   ),
                 ),
               ),
@@ -78,15 +84,74 @@ class TropicaGuideApp extends StatelessWidget {
           }
 
           final user = snapshot.data;
-          if (user == null) return AuthScreen(auth: auth);
 
-          return AccountScreen(
+          if (user == null) {
+            return AuthScreen(auth: auth);
+          }
+
+          return SignedInHome(
             key: ValueKey(user.uid),
             auth: auth,
             profiles: profiles,
+            trips: trips,
             user: user,
           );
         },
+      ),
+    );
+  }
+}
+
+class SignedInHome extends StatefulWidget {
+  const SignedInHome({
+    super.key,
+    required this.auth,
+    required this.profiles,
+    required this.trips,
+    required this.user,
+  });
+
+  final AuthService auth;
+  final ProfileRepository profiles;
+  final TripRepository trips;
+  final AuthUser user;
+
+  @override
+  State<SignedInHome> createState() => _SignedInHomeState();
+}
+
+class _SignedInHomeState extends State<SignedInHome> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _selected,
+        children: [
+          TripsScreen(uid: widget.user.uid, trips: widget.trips),
+          AccountScreen(
+            auth: widget.auth,
+            profiles: widget.profiles,
+            user: widget.user,
+          ),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selected,
+        onDestinationSelected: (value) {
+          setState(() => _selected = value);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.luggage_outlined),
+            label: 'Trips',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
+        ],
       ),
     );
   }
@@ -103,10 +168,16 @@ class _StartupFailureAppState extends State<StartupFailureApp> {
   bool _busy = false;
 
   Future<void> _retry() async {
-    if (_busy) return;
+    if (_busy) {
+      return;
+    }
+
     setState(() => _busy = true);
     await main();
-    if (mounted) setState(() => _busy = false);
+
+    if (mounted) {
+      setState(() => _busy = false);
+    }
   }
 
   @override

@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test:rules": "firebase emulators:exec --only firestore --project demo-tropicaguide \"node --test test/firestore/profile_rules.test.mjs\"",
-    "test:trips": "firebase emulators:exec --only firestore --project demo-tropicaguide \"npm --prefix functions test\""
+    "test:trips": "firebase emulators:exec --only firestore --project demo-tropicaguide \"npm --prefix functions test\"",
+    "test:trip-rules": "firebase emulators:exec --only firestore --project demo-tropicaguide \"node --test test/firestore/trip_rules.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
