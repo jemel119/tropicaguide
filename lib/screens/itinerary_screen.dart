@@ -32,21 +32,70 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
   bool _loading = true;
   bool _busy = false;
   bool _editing = false;
+  bool _checkingRequests = false;
+  bool _recoveryReady = false;
   bool _needsReload = false;
 
   String? _loadError;
+  String? _recoveryError;
   String? _message;
 
   @override
   void initState() {
     super.initState();
-    _listen();
+    _refresh();
   }
 
   @override
   void dispose() {
     _subscription?.cancel();
     super.dispose();
+  }
+
+  Future<void> _recover() async {
+    setState(() {
+      _checkingRequests = true;
+      _recoveryReady = false;
+      _recoveryError = null;
+    });
+
+    try {
+      final pending = await widget.repository.loadPending(
+        widget.uid,
+        widget.tripId,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _recoveryReady = true;
+
+        if (pending != null) {
+          _pending = pending;
+          _message =
+              'An earlier ${pending.action} request is pending. '
+              'Retry it to check the result.';
+        }
+      });
+    } on TripFailure catch (error) {
+      if (mounted) {
+        setState(() => _recoveryError = error.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _recoveryError =
+              'Earlier requests could not be checked. '
+              'Connect and retry before editing.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _checkingRequests = false);
+      }
+    }
   }
 
   Future<void> _listen() async {
@@ -92,8 +141,22 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
         );
   }
 
+  Future<void> _refresh() async {
+    if (_checkingRequests || _editing) {
+      return;
+    }
+
+    await _recover();
+
+    if (mounted) {
+      await _listen();
+    }
+  }
+
   bool get _canChange {
     return _itinerary?.canEdit == true &&
+        _recoveryReady &&
+        !_checkingRequests &&
         !_loading &&
         !_busy &&
         !_editing &&
@@ -108,7 +171,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
   }
 
   Future<void> _submit(ItineraryCommand command) async {
-    if (_busy) {
+    if (_busy || _checkingRequests) {
       return;
     }
 
@@ -127,11 +190,12 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
 
       setState(() {
         _pending = null;
+        _recoveryReady = false;
         _needsReload = true;
         _message = 'Itinerary updated.';
       });
 
-      await _listen();
+      await _refresh();
     } on TripFailure catch (error) {
       if (!mounted) {
         return;
@@ -142,6 +206,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
 
         if (error.terminal) {
           _pending = null;
+          _recoveryReady = false;
           _needsReload = true;
         }
       });
@@ -335,9 +400,20 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
     _reorder(index, direction > 0 ? index + 2 : index - 1);
   }
 
+  Widget _notice(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(text),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final itinerary = _itinerary;
+    final working = _loading || _busy || _checkingRequests;
 
     return PopScope(
       canPop: !_busy && !_editing && _pending == null,
@@ -355,19 +431,21 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
           actions: [
             IconButton(
               tooltip: 'Reload itinerary',
-              onPressed: _busy || _loading || _editing
+              onPressed: working || _editing || _pending != null
                   ? null
-                  : _listen,
+                  : _refresh,
               icon: const Icon(Icons.refresh),
             ),
           ],
         ),
         body: Column(
           children: [
-            if (_loading || _busy)
+            if (working)
               LinearProgressIndicator(
                 semanticsLabel: _busy
                     ? 'Waiting for itinerary confirmation'
+                    : _checkingRequests
+                    ? 'Checking earlier itinerary requests'
                     : 'Loading itinerary',
               ),
             Padding(
@@ -401,8 +479,8 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                     if (itinerary.canEdit) ...[
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: _canChange &&
-                                itinerary.stops.length < 8
+                        onPressed:
+                            _canChange && itinerary.stops.length < 8
                             ? () => _openEditor()
                             : null,
                         icon: const Icon(Icons.add),
@@ -414,34 +492,24 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                         ),
                     ],
                   ],
-                  if (_message != null) ...[
-                    const SizedBox(height: 12),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(_message!),
-                    ),
-                  ],
-                  if (_loadError != null) ...[
-                    const SizedBox(height: 12),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(_loadError!),
-                    ),
-                  ],
-                  if (_pending != null && !_busy) ...[
+                  if (_message != null) _notice(_message!),
+                  if (_loadError != null) _notice(_loadError!),
+                  if (_recoveryError != null) _notice(_recoveryError!),
+                  if (_pending != null && !_busy && !_checkingRequests) ...[
                     const SizedBox(height: 12),
                     FilledButton(
                       onPressed: () => _submit(_pending!),
                       child: const Text('Retry same request'),
                     ),
                   ],
-                  if ((_needsReload || _loadError != null) &&
+                  if ((!_recoveryReady ||
+                          _needsReload ||
+                          _loadError != null) &&
                       _pending == null &&
-                      !_loading &&
-                      !_busy) ...[
+                      !working) ...[
                     const SizedBox(height: 12),
                     OutlinedButton(
-                      onPressed: _listen,
+                      onPressed: _refresh,
                       child: const Text('Reload before editing'),
                     ),
                   ],
@@ -452,7 +520,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
               child: itinerary == null
                   ? Center(
                       child: Text(
-                        _loading
+                        working
                             ? 'Loading itinerary…'
                             : 'Connect and reload to view this itinerary.',
                       ),
@@ -462,12 +530,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                       child: Text('No activities scheduled yet.'),
                     )
                   : ReorderableListView.builder(
-                      padding: const EdgeInsets.fromLTRB(
-                        16,
-                        0,
-                        16,
-                        24,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                       buildDefaultDragHandles: false,
                       itemCount: itinerary.stops.length,
                       onReorder: _reorder,
