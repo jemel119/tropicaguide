@@ -4,10 +4,16 @@ import '../services/profile_repository.dart';
 import '../services/trip_repository.dart';
 
 class TripsScreen extends StatefulWidget {
-  const TripsScreen({super.key, required this.uid, required this.trips});
+  const TripsScreen({
+    super.key,
+    required this.uid,
+    required this.trips,
+    this.onOpenTrip,
+  });
 
   final String uid;
   final TripRepository trips;
+  final ValueChanged<String>? onOpenTrip;
 
   @override
   State<TripsScreen> createState() => _TripsScreenState();
@@ -89,8 +95,10 @@ class _TripsScreenState extends State<TripsScreen> {
     }
   }
 
-  String _money(int cents) =>
-      '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
+  String _money(int cents) {
+    return '${cents ~/ 100}.'
+        '${(cents % 100).toString().padLeft(2, '0')}';
+  }
 
   void _openForm() {
     _title.clear();
@@ -177,7 +185,9 @@ class _TripsScreenState extends State<TripsScreen> {
     final editable = !_busy && _submitted == null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_creating ? 'Create trip' : 'My trips')),
+      appBar: AppBar(
+        title: Text(_creating ? 'Create trip' : 'My trips'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
@@ -201,7 +211,9 @@ class _TripsScreenState extends State<TripsScreen> {
                   TextFormField(
                     controller: _title,
                     enabled: editable,
-                    decoration: const InputDecoration(labelText: 'Trip title'),
+                    decoration: const InputDecoration(
+                      labelText: 'Trip title',
+                    ),
                     validator: (value) {
                       final length = value?.trim().length ?? 0;
 
@@ -223,25 +235,33 @@ class _TripsScreenState extends State<TripsScreen> {
                         labelText: entry.$2,
                         hintText: 'YYYY-MM-DD',
                       ),
-                      validator: (value) =>
-                          TripDraft.parseDate(value?.trim() ?? '') == null
-                          ? 'Enter a valid date as YYYY-MM-DD.'
-                          : null,
+                      validator: (value) {
+                        return TripDraft.parseDate(
+                                  value?.trim() ?? '',
+                                ) ==
+                                null
+                            ? 'Enter a valid date as YYYY-MM-DD.'
+                            : null;
+                      },
                     ),
                     const SizedBox(height: 16),
                   ],
                   TextFormField(
                     controller: _budget,
                     enabled: editable,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                     decoration: const InputDecoration(
                       labelText: 'Total trip budget (USD)',
                     ),
                     validator: (value) {
                       try {
-                        return TravelerProfile.parseBudget(value ?? '') == null
+                        return TravelerProfile.parseBudget(
+                                  value ?? '',
+                                ) ==
+                                null
                             ? 'Enter a budget, including 0 if appropriate.'
                             : null;
                       } on FormatException catch (error) {
@@ -271,10 +291,16 @@ class _TripsScreenState extends State<TripsScreen> {
               ),
             )
           else
-            FilledButton(onPressed: _openForm, child: const Text('New trip')),
+            FilledButton(
+              onPressed: _openForm,
+              child: const Text('New trip'),
+            ),
           if (_message != null) ...[
             const SizedBox(height: 16),
-            Semantics(liveRegion: true, child: Text(_message!)),
+            Semantics(
+              liveRegion: true,
+              child: Text(_message!),
+            ),
           ],
           const SizedBox(height: 24),
           StreamBuilder<TripFeed>(
@@ -301,7 +327,9 @@ class _TripsScreenState extends State<TripsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (feed.fromCache)
-                    const Text('Showing saved trips. Connect to refresh.'),
+                    const Text(
+                      'Showing saved trips. Connect to refresh.',
+                    ),
                   if (feed.trips.isEmpty)
                     const Text('No trips yet.')
                   else ...[
@@ -314,6 +342,14 @@ class _TripsScreenState extends State<TripsScreen> {
                             '${trip.startDate} to ${trip.endDate}\n'
                             'Budget: USD ${_money(trip.budgetCents)}',
                           ),
+                          trailing: widget.onOpenTrip == null
+                              ? null
+                              : const Icon(Icons.chevron_right),
+                          onTap: widget.onOpenTrip == null ||
+                                  _busy ||
+                                  _submitted != null
+                              ? null
+                              : () => widget.onOpenTrip!(trip.id),
                         ),
                       ),
                   ],

@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/account_screen.dart';
 import 'screens/auth_screen.dart';
+import 'screens/itinerary_screen.dart';
 import 'screens/trips_screen.dart';
 import 'services/auth_service.dart';
+import 'services/itinerary_repository.dart';
 import 'services/profile_repository.dart';
 import 'services/trip_repository.dart';
 
@@ -21,11 +23,14 @@ Future<void> main() async {
       );
     }
 
+    final firestore = FirebaseFirestore.instance;
+
     runApp(
       TropicaGuideApp(
         auth: FirebaseAuthService(FirebaseAuth.instance),
-        profiles: FirestoreProfileRepository(FirebaseFirestore.instance),
-        trips: FirestoreTripRepository(FirebaseFirestore.instance),
+        profiles: FirestoreProfileRepository(firestore),
+        trips: FirestoreTripRepository(firestore),
+        itineraries: FirestoreItineraryRepository(firestore),
       ),
     );
   } catch (_) {
@@ -39,11 +44,13 @@ class TropicaGuideApp extends StatelessWidget {
     required this.auth,
     required this.profiles,
     required this.trips,
+    this.itineraries,
   });
 
   final AuthService auth;
   final ProfileRepository profiles;
   final TripRepository trips;
+  final ItineraryRepository? itineraries;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +58,9 @@ class TropicaGuideApp extends StatelessWidget {
       title: 'TropicaGuide',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF24594B)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF24594B),
+        ),
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
         ),
@@ -65,8 +74,7 @@ class TropicaGuideApp extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'Your account could not be loaded. '
-                    'Please reopen the app.',
+                    'Your account could not be loaded. Please reopen the app.',
                   ),
                 ),
               ),
@@ -94,6 +102,7 @@ class TropicaGuideApp extends StatelessWidget {
             auth: auth,
             profiles: profiles,
             trips: trips,
+            itineraries: itineraries,
             user: user,
           );
         },
@@ -109,11 +118,13 @@ class SignedInHome extends StatefulWidget {
     required this.profiles,
     required this.trips,
     required this.user,
+    this.itineraries,
   });
 
   final AuthService auth;
   final ProfileRepository profiles;
   final TripRepository trips;
+  final ItineraryRepository? itineraries;
   final AuthUser user;
 
   @override
@@ -123,13 +134,35 @@ class SignedInHome extends StatefulWidget {
 class _SignedInHomeState extends State<SignedInHome> {
   int _selected = 0;
 
+  void _openTrip(String tripId) {
+    final repository = widget.itineraries;
+
+    if (repository == null) {
+      return;
+    }
+
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => ItineraryScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          repository: repository,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
         index: _selected,
         children: [
-          TripsScreen(uid: widget.user.uid, trips: widget.trips),
+          TripsScreen(
+            uid: widget.user.uid,
+            trips: widget.trips,
+            onOpenTrip: widget.itineraries == null ? null : _openTrip,
+          ),
           AccountScreen(
             auth: widget.auth,
             profiles: widget.profiles,
@@ -173,6 +206,7 @@ class _StartupFailureAppState extends State<StartupFailureApp> {
     }
 
     setState(() => _busy = true);
+
     await main();
 
     if (mounted) {
