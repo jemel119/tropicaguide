@@ -4,18 +4,25 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 
 const { processCreateTrip } = require("./trip_commands");
 const { processItineraryRequest } = require("./itinerary_commands");
+const {
+  processCollaborationRequest,
+} = require("./collaboration_commands");
 
 initializeApp();
 
+const options = {
+  region: "us-central1",
+  maxInstances: 2,
+  concurrency: 8,
+  memory: "256MiB",
+  timeoutSeconds: 60,
+  retry: true,
+};
+
 exports.createTrip = onDocumentCreated(
   {
+    ...options,
     document: "users/{uid}/tripRequests/{requestId}",
-    region: "us-central1",
-    maxInstances: 2,
-    concurrency: 8,
-    memory: "256MiB",
-    timeoutSeconds: 60,
-    retry: true,
   },
   async (event) => {
     if (!event.data) {
@@ -32,13 +39,8 @@ exports.createTrip = onDocumentCreated(
 
 exports.updateItinerary = onDocumentCreated(
   {
+    ...options,
     document: "users/{uid}/itineraryRequests/{requestId}",
-    region: "us-central1",
-    maxInstances: 2,
-    concurrency: 8,
-    memory: "256MiB",
-    timeoutSeconds: 60,
-    retry: true,
   },
   async (event) => {
     if (!event.data) {
@@ -46,6 +48,24 @@ exports.updateItinerary = onDocumentCreated(
     }
 
     await processItineraryRequest(
+      getFirestore(),
+      event.params.uid,
+      event.params.requestId,
+    );
+  },
+);
+
+exports.manageCollaboration = onDocumentCreated(
+  {
+    ...options,
+    document: "users/{uid}/collaborationRequests/{requestId}",
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    await processCollaborationRequest(
       getFirestore(),
       event.params.uid,
       event.params.requestId,
