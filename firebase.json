@@ -1,1 +1,30 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"tropica-guide-58442","appId":"1:133879384839:android:bd48f4ef0502cc0e17d3a2","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"tropica-guide-58442","configurations":{"android":"1:133879384839:android:bd48f4ef0502cc0e17d3a2"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "tropica-guide-58442",
+          "appId": "1:133879384839:android:bd48f4ef0502cc0e17d3a2",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tropica-guide-58442",
+          "configurations": {
+            "android": "1:133879384839:android:bd48f4ef0502cc0e17d3a2"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8080
+    },
+    "singleProjectMode": true
+  }
+}

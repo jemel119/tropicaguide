@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local Firebase rules verification
+/node_modules/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*

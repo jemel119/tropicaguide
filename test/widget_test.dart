@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tropica_guide/main.dart';
 import 'package:tropica_guide/screens/auth_screen.dart';
 import 'package:tropica_guide/services/auth_service.dart';
+import 'package:tropica_guide/services/profile_repository.dart';
 
 class FakeAuthService implements AuthService {
   final changes = StreamController<AuthUser?>.broadcast();
@@ -46,6 +47,15 @@ class FakeAuthService implements AuthService {
   Future<void> signOut() async {
     changes.add(null);
   }
+}
+
+class FakeProfileRepository implements ProfileRepository {
+  @override
+  Future<TravelerProfile> load(String uid) async => const TravelerProfile();
+
+  @override
+  Future<TravelerProfile> save(String uid, TravelerProfile profile) async =>
+      profile.withRevision(profile.revision + 1);
 }
 
 void main() {
@@ -172,7 +182,9 @@ void main() {
   testWidgets('Auth state changes open and close the account screen', (
     tester,
   ) async {
-    await tester.pumpWidget(TropicaGuideApp(auth: auth));
+    await tester.pumpWidget(
+      TropicaGuideApp(auth: auth, profiles: FakeProfileRepository()),
+    );
     auth.changes.add(null);
     await tester.pumpAndSettle();
     expect(find.text('Continue with Google'), findsOneWidget);
@@ -183,7 +195,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your account'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    final signOut = find.widgetWithText(OutlinedButton, 'Sign out');
+    await tester.scrollUntilVisible(
+      signOut,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(signOut.hitTestable(), findsOneWidget);
+    await tester.tap(signOut);
     await tester.pumpAndSettle();
     expect(find.text('Continue with Google'), findsOneWidget);
     expect(find.text('Your account'), findsNothing);

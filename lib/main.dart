@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'firebase_options.dart';
 import 'screens/account_screen.dart';
 import 'screens/auth_screen.dart';
 import 'services/auth_service.dart';
+import 'services/profile_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,16 +19,26 @@ Future<void> main() async {
       );
     }
 
-    runApp(TropicaGuideApp(auth: FirebaseAuthService(FirebaseAuth.instance)));
+    runApp(
+      TropicaGuideApp(
+        auth: FirebaseAuthService(FirebaseAuth.instance),
+        profiles: FirestoreProfileRepository(FirebaseFirestore.instance),
+      ),
+    );
   } catch (_) {
     runApp(const StartupFailureApp());
   }
 }
 
 class TropicaGuideApp extends StatelessWidget {
-  const TropicaGuideApp({super.key, required this.auth});
+  const TropicaGuideApp({
+    super.key,
+    required this.auth,
+    required this.profiles,
+  });
 
   final AuthService auth;
+  final ProfileRepository profiles;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +80,12 @@ class TropicaGuideApp extends StatelessWidget {
           final user = snapshot.data;
           if (user == null) return AuthScreen(auth: auth);
 
-          return AccountScreen(key: ValueKey(user.uid), auth: auth, user: user);
+          return AccountScreen(
+            key: ValueKey(user.uid),
+            auth: auth,
+            profiles: profiles,
+            user: user,
+          );
         },
       ),
     );
