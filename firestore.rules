@@ -87,6 +87,32 @@ service cloud.firestore {
         && member.role in ['owner', 'editor'];
     }
 
+    function canManageTrip(tripId) {
+      let trip = get(
+        /databases/$(database)/documents/trips/$(tripId)
+      ).data;
+      let member = get(
+        /databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid)
+      ).data;
+
+      return request.auth.uid == trip.ownerId
+        && request.auth.uid in trip.memberIds
+        && member.role == 'owner'
+        && member.invitationStatus == 'accepted';
+    }
+
+    function hasPendingInvitation(uid, tripId) {
+      let invitation = get(
+        /databases/$(database)/documents/users/$(uid)/tripInvites/$(tripId)
+      ).data;
+      let member = get(
+        /databases/$(database)/documents/trips/$(tripId)/members/$(uid)
+      ).data;
+
+      return invitation.status == 'pending'
+        && member.invitationStatus == 'pending';
+    }
+
     function validStopInput(stop) {
       return stop is map
         && stop.keys().hasAll([
@@ -150,6 +176,43 @@ service cloud.firestore {
       );
     }
 
+    function validCollaborationPayload(data, uid) {
+      return data.payload is map && (
+        (
+          data.action in ['accept', 'decline']
+          && data.expectedRevision == null
+          && data.payload.keys().size() == 0
+          && hasPendingInvitation(uid, data.tripId)
+        )
+        ||
+        (
+          data.action in ['invite', 'setRole', 'remove']
+          && data.expectedRevision is int
+          && data.expectedRevision >= 1
+          && data.expectedRevision < 9007199254740991
+          && canManageTrip(data.tripId)
+          && (
+            (
+              data.action in ['invite', 'setRole']
+              && data.payload.keys().hasAll(['targetUid', 'role'])
+              && data.payload.keys().hasOnly(['targetUid', 'role'])
+              && validId(data.payload.targetUid)
+              && data.payload.targetUid != uid
+              && data.payload.role in ['editor', 'viewer']
+            )
+            ||
+            (
+              data.action == 'remove'
+              && data.payload.keys().hasAll(['targetUid'])
+              && data.payload.keys().hasOnly(['targetUid'])
+              && validId(data.payload.targetUid)
+              && data.payload.targetUid != uid
+            )
+          )
+        )
+      );
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid);
 
@@ -177,6 +240,10 @@ service cloud.firestore {
           && validPreferences(request.resource.data)
           && request.resource.data.revision == resource.data.revision + 1
           && profileMatches(uid, request.resource.data.revision);
+      }
+
+      match /tripInvites/{tripId} {
+        allow read: if isOwner(uid);
       }
     }
 
@@ -240,6 +307,27 @@ service cloud.firestore {
           request.resource.data.payload
         )
         && canEditTrip(request.resource.data.tripId);
+    }
+
+    match /users/{uid}/collaborationRequests/{requestId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && validId(requestId)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && validId(request.resource.data.tripId)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && validCollaborationPayload(request.resource.data, uid);
     }
 
     match /trips/{tripId} {
