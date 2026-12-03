@@ -8,11 +8,13 @@ import 'screens/account_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/invitations_screen.dart';
 import 'screens/itinerary_screen.dart';
+import 'screens/packing_screen.dart';
 import 'screens/trip_members_screen.dart';
 import 'screens/trips_screen.dart';
 import 'services/auth_service.dart';
 import 'services/collaboration_repository.dart';
 import 'services/itinerary_repository.dart';
+import 'services/packing_repository.dart';
 import 'services/profile_repository.dart';
 import 'services/trip_repository.dart';
 
@@ -35,6 +37,7 @@ Future<void> main() async {
         trips: FirestoreTripRepository(firestore),
         itineraries: FirestoreItineraryRepository(firestore),
         collaboration: FirestoreCollaborationRepository(firestore),
+        packing: FirestorePackingRepository(firestore),
       ),
     );
   } catch (_) {
@@ -50,6 +53,7 @@ class TropicaGuideApp extends StatelessWidget {
     required this.trips,
     this.itineraries,
     this.collaboration,
+    this.packing,
   });
 
   final AuthService auth;
@@ -57,6 +61,7 @@ class TropicaGuideApp extends StatelessWidget {
   final TripRepository trips;
   final ItineraryRepository? itineraries;
   final CollaborationRepository? collaboration;
+  final PackingRepository? packing;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +115,7 @@ class TropicaGuideApp extends StatelessWidget {
             trips: trips,
             itineraries: itineraries,
             collaboration: collaboration,
+            packing: packing,
             user: user,
           );
         },
@@ -127,6 +133,7 @@ class SignedInHome extends StatefulWidget {
     required this.user,
     this.itineraries,
     this.collaboration,
+    this.packing,
   });
 
   final AuthService auth;
@@ -134,6 +141,7 @@ class SignedInHome extends StatefulWidget {
   final TripRepository trips;
   final ItineraryRepository? itineraries;
   final CollaborationRepository? collaboration;
+  final PackingRepository? packing;
   final AuthUser user;
 
   @override
@@ -146,6 +154,7 @@ class _SignedInHomeState extends State<SignedInHome> {
   Future<void> _openTrip(String tripId) async {
     final itineraries = widget.itineraries;
     final collaboration = widget.collaboration;
+    final packing = widget.packing;
 
     if (itineraries == null) {
       return;
@@ -176,6 +185,14 @@ class _SignedInHomeState extends State<SignedInHome> {
                     Navigator.pop(context, 'members');
                   },
                 ),
+                if (packing != null)
+                  ListTile(
+                    leading: const Icon(Icons.backpack_outlined),
+                    title: const Text('Shared packing'),
+                    onTap: () {
+                      Navigator.pop(context, 'packing');
+                    },
+                  ),
               ],
             ),
           );
@@ -195,6 +212,20 @@ class _SignedInHomeState extends State<SignedInHome> {
             tripId: tripId,
             collaboration: collaboration,
             itineraries: itineraries,
+          ),
+        ),
+      );
+    } else if (destination == 'packing' &&
+        packing != null &&
+        collaboration != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (context) => PackingScreen(
+            uid: widget.user.uid,
+            tripId: tripId,
+            packing: packing,
+            itineraries: itineraries,
+            collaboration: collaboration,
           ),
         ),
       );
