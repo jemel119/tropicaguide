@@ -265,6 +265,66 @@ service cloud.firestore {
       );
     }
 
+    function validChecklistPayload(action, payload) {
+      return payload is map && (
+        (
+          action == 'add'
+          && payload.keys().hasAll(['label'])
+          && payload.keys().hasOnly(['label'])
+          && payload.label is string
+          && payload.label.size() >= 1
+          && payload.label.size() <= 120
+        )
+        ||
+        (
+          action == 'applyTemplate'
+          && payload.keys().hasAll(['templateId'])
+          && payload.keys().hasOnly(['templateId'])
+          && payload.templateId in [
+            'travel-preparation', 'day-out'
+          ]
+        )
+        ||
+        (
+          action == 'setDone'
+          && payload.keys().hasAll(['itemId', 'done'])
+          && payload.keys().hasOnly(['itemId', 'done'])
+          && validId(payload.itemId)
+          && payload.done is bool
+        )
+        ||
+        (
+          action == 'assign'
+          && payload.keys().hasAll(['itemId', 'assignedTo'])
+          && payload.keys().hasOnly(['itemId', 'assignedTo'])
+          && validId(payload.itemId)
+          && (
+            payload.assignedTo == null
+            || validId(payload.assignedTo)
+          )
+        )
+        ||
+        (
+          action == 'remove'
+          && payload.keys().hasAll(['itemId'])
+          && payload.keys().hasOnly(['itemId'])
+          && validId(payload.itemId)
+        )
+        ||
+        (
+          action == 'reset'
+          && payload.keys().size() == 0
+        )
+        ||
+        (
+          action == 'restore'
+          && payload.keys().hasAll(['resetId'])
+          && payload.keys().hasOnly(['resetId'])
+          && validId(payload.resetId)
+        )
+      );
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid);
 
@@ -423,6 +483,54 @@ service cloud.firestore {
         && canEditTrip(request.resource.data.tripId);
     }
 
+    match /users/{uid}/checklistRequests/{requestId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && validId(requestId)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && validId(request.resource.data.tripId)
+        && request.resource.data.action in [
+          'add', 'applyTemplate', 'setDone',
+          'assign', 'remove', 'reset', 'restore'
+        ]
+        && (
+          (
+            request.resource.data.action in ['add', 'applyTemplate']
+            && request.resource.data.expectedRevision == null
+          )
+          ||
+          (
+            request.resource.data.action in ['setDone', 'assign', 'remove']
+            && request.resource.data.expectedRevision is int
+            && request.resource.data.expectedRevision >= 1
+            && request.resource.data.expectedRevision < 9007199254740991
+          )
+          ||
+          (
+            request.resource.data.action in ['reset', 'restore']
+            && request.resource.data.expectedRevision is int
+            && request.resource.data.expectedRevision >= 0
+            && request.resource.data.expectedRevision < 9007199254740991
+          )
+        )
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && validChecklistPayload(
+          request.resource.data.action,
+          request.resource.data.payload
+        )
+        && canEditTrip(request.resource.data.tripId);
+    }
       match /trips/{tripId} {
         allow read: if request.auth != null
           && request.auth.uid in resource.data.memberIds;
@@ -442,6 +550,18 @@ service cloud.firestore {
         match /packingItems/{itemId} {
           allow read: if isTripMember(tripId);
         }
+      }
+      
+      match /checklists/{documentId} {
+        allow read: if isTripMember(tripId);
+      }
+
+      match /checklistItems/{itemId} {
+        allow read: if isTripMember(tripId);
+      }
+
+      match /checklistResets/{resetId} {
+        allow read: if isTripMember(tripId);
       }
 
     match /activities/{activityId} {
