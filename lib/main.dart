@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/account_screen.dart';
 import 'screens/auth_screen.dart';
+import 'screens/checklist_screen.dart';
 import 'screens/invitations_screen.dart';
 import 'screens/itinerary_screen.dart';
 import 'screens/packing_screen.dart';
 import 'screens/trip_members_screen.dart';
 import 'screens/trips_screen.dart';
 import 'services/auth_service.dart';
+import 'services/checklist_repository.dart';
 import 'services/collaboration_repository.dart';
 import 'services/itinerary_repository.dart';
 import 'services/packing_repository.dart';
@@ -38,6 +40,7 @@ Future<void> main() async {
         itineraries: FirestoreItineraryRepository(firestore),
         collaboration: FirestoreCollaborationRepository(firestore),
         packing: FirestorePackingRepository(firestore),
+        checklists: FirestoreChecklistRepository(firestore),
       ),
     );
   } catch (_) {
@@ -54,6 +57,7 @@ class TropicaGuideApp extends StatelessWidget {
     this.itineraries,
     this.collaboration,
     this.packing,
+    this.checklists,
   });
 
   final AuthService auth;
@@ -62,6 +66,7 @@ class TropicaGuideApp extends StatelessWidget {
   final ItineraryRepository? itineraries;
   final CollaborationRepository? collaboration;
   final PackingRepository? packing;
+  final ChecklistRepository? checklists;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +121,7 @@ class TropicaGuideApp extends StatelessWidget {
             itineraries: itineraries,
             collaboration: collaboration,
             packing: packing,
+            checklists: checklists,
             user: user,
           );
         },
@@ -134,6 +140,7 @@ class SignedInHome extends StatefulWidget {
     this.itineraries,
     this.collaboration,
     this.packing,
+    this.checklists,
   });
 
   final AuthService auth;
@@ -142,6 +149,7 @@ class SignedInHome extends StatefulWidget {
   final ItineraryRepository? itineraries;
   final CollaborationRepository? collaboration;
   final PackingRepository? packing;
+  final ChecklistRepository? checklists;
   final AuthUser user;
 
   @override
@@ -155,6 +163,7 @@ class _SignedInHomeState extends State<SignedInHome> {
     final itineraries = widget.itineraries;
     final collaboration = widget.collaboration;
     final packing = widget.packing;
+    final checklists = widget.checklists;
 
     if (itineraries == null) {
       return;
@@ -168,32 +177,42 @@ class _SignedInHomeState extends State<SignedInHome> {
         showDragHandle: true,
         builder: (context) {
           return SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.event_note_outlined),
-                  title: const Text('Open itinerary'),
-                  onTap: () {
-                    Navigator.pop(context, 'itinerary');
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.group_outlined),
-                  title: const Text('Trip members'),
-                  onTap: () {
-                    Navigator.pop(context, 'members');
-                  },
-                ),
-                if (packing != null)
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   ListTile(
-                    leading: const Icon(Icons.backpack_outlined),
-                    title: const Text('Shared packing'),
+                    leading: const Icon(Icons.event_note_outlined),
+                    title: const Text('Open itinerary'),
                     onTap: () {
-                      Navigator.pop(context, 'packing');
+                      Navigator.pop(context, 'itinerary');
                     },
                   ),
-              ],
+                  ListTile(
+                    leading: const Icon(Icons.group_outlined),
+                    title: const Text('Trip members'),
+                    onTap: () {
+                      Navigator.pop(context, 'members');
+                    },
+                  ),
+                  if (packing != null)
+                    ListTile(
+                      leading: const Icon(Icons.backpack_outlined),
+                      title: const Text('Shared packing'),
+                      onTap: () {
+                        Navigator.pop(context, 'packing');
+                      },
+                    ),
+                  if (checklists != null)
+                    ListTile(
+                      leading: const Icon(Icons.checklist_outlined),
+                      title: const Text('Trip checklist'),
+                      onTap: () {
+                        Navigator.pop(context, 'checklist');
+                      },
+                    ),
+                ],
+              ),
             ),
           );
         },
@@ -224,6 +243,20 @@ class _SignedInHomeState extends State<SignedInHome> {
             uid: widget.user.uid,
             tripId: tripId,
             packing: packing,
+            itineraries: itineraries,
+            collaboration: collaboration,
+          ),
+        ),
+      );
+    } else if (destination == 'checklist' &&
+        checklists != null &&
+        collaboration != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (context) => ChecklistScreen(
+            uid: widget.user.uid,
+            tripId: tripId,
+            checklists: checklists,
             itineraries: itineraries,
             collaboration: collaboration,
           ),
