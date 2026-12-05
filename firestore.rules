@@ -41,10 +41,15 @@ service cloud.firestore {
           'Food', 'Culture', 'Nature', 'Shopping', 'Entertainment'
         ])
         && data.interests.size() == data.interests.toSet().size()
-        && (data.dailyBudgetCents == null ||
-          (data.dailyBudgetCents is int &&
-           data.dailyBudgetCents >= 0 &&
-           data.dailyBudgetCents <= 9007199254740991))
+        && (
+          data.dailyBudgetCents == null
+          ||
+          (
+            data.dailyBudgetCents is int
+            && data.dailyBudgetCents >= 0
+            && data.dailyBudgetCents <= 9007199254740991
+          )
+        )
         && data.requiresStepFree is bool
         && data.sharePlanningPreferences is bool
         && data.revision is int
@@ -531,27 +536,27 @@ service cloud.firestore {
         )
         && canEditTrip(request.resource.data.tripId);
     }
-      match /trips/{tripId} {
-        allow read: if request.auth != null
-          && request.auth.uid in resource.data.memberIds;
 
-        match /members/{memberId} {
-          allow read: if isTripMember(tripId);
-        }
+    match /trips/{tripId} {
+      allow read: if request.auth != null
+        && request.auth.uid in resource.data.memberIds;
 
-        match /stops/{stopId} {
-          allow read: if isTripMember(tripId);
-        }
-
-        match /packing/{documentId} {
-          allow read: if isTripMember(tripId);
-        }
-
-        match /packingItems/{itemId} {
-          allow read: if isTripMember(tripId);
-        }
+      match /members/{memberId} {
+        allow read: if isTripMember(tripId);
       }
-      
+
+      match /stops/{stopId} {
+        allow read: if isTripMember(tripId);
+      }
+
+      match /packing/{documentId} {
+        allow read: if isTripMember(tripId);
+      }
+
+      match /packingItems/{itemId} {
+        allow read: if isTripMember(tripId);
+      }
+
       match /checklists/{documentId} {
         allow read: if isTripMember(tripId);
       }
@@ -563,6 +568,7 @@ service cloud.firestore {
       match /checklistResets/{resetId} {
         allow read: if isTripMember(tripId);
       }
+    }
 
     match /activities/{activityId} {
       allow read: if request.auth != null
