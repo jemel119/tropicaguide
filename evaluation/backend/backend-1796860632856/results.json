@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T23:57:12.855Z",
+  "completedAt": "2026-12-09T23:58:57.077Z",
+  "projectId": "demo-tropicaguide",
+  "firestoreEmulatorHost": "127.0.0.1:8080",
+  "nodeVersion": "v24.18.0",
+  "platform": "win32",
+  "executionMode": "Sequential test files against the Firestore emulator",
+  "passed": true,
+  "passedSuites": 8,
+  "totalSuites": 8,
+  "limitations": [
+    "Does not verify deployed Cloud Function trigger wiring.",
+    "Does not verify FCM acceptance or phone notification delivery.",
+    "Does not measure two-device synchronization latency.",
+    "Does not verify Storage rules or media uploads.",
+    "Does not replace device, offline, or state-restoration checks.",
+    "Passing suites establish only their implemented assertions."
+  ],
+  "results": [
+    {
+      "name": "Profile security rules",
+      "file": "test/firestore/profile_rules.test.mjs",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 19500,
+      "error": null,
+      "log": "01.log"
+    },
+    {
+      "name": "Trip security rules",
+      "file": "test/firestore/trip_rules.test.mjs",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 9210,
+      "error": null,
+      "log": "02.log"
+    },
+    {
+      "name": "Trip creation commands",
+      "file": "functions/test/trip_commands.test.js",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 10853,
+      "error": null,
+      "log": "03.log"
+    },
+    {
+      "name": "Planning consent and travel buffers",
+      "file": "functions/test/planning_safety.test.js",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 438,
+      "error": null,
+      "log": "04.log"
+    },
+    {
+      "name": "Itinerary transactions",
+      "file": "functions/test/itinerary_commands.test.js",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 15318,
+      "error": null,
+      "log": "05.log"
+    },
+    {
+      "name": "Packing transactions",
+      "file": "functions/test/packing_commands.test.js",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 19584,
+      "error": null,
+      "log": "06.log"
+    },
+    {
+      "name": "Collaboration transactions",
+      "file": "functions/test/collaboration_commands.test.js",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 20586,
+      "error": null,
+      "log": "07.log"
+    },
+    {
+      "name": "Inbox notification creation",
+      "file": "functions/test/notification_commands.test.js",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 8675,
+      "error": null,
+      "log": "08.log"
+    }
+  ]
+}
