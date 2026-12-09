@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/itinerary_repository.dart';
+import '../services/recommendation_apply_repository.dart';
 import '../services/recommendation_repository.dart';
 import '../services/trip_repository.dart';
 
@@ -10,12 +11,14 @@ class RecommendationsScreen extends StatefulWidget {
     required this.uid,
     required this.tripId,
     required this.recommendations,
+    required this.applications,
     required this.itineraries,
   });
 
   final String uid;
   final String tripId;
   final RecommendationRepository recommendations;
+  final RecommendationApplyRepository applications;
   final ItineraryRepository itineraries;
 
   @override
@@ -32,10 +35,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   late Stream<RecommendationFeed> _resultFeed;
 
   RecommendationCommand? _pending;
+  RecommendationApplyCommand? _pendingApplication;
 
   bool _checking = true;
   bool _ready = false;
   bool _busy = false;
+  bool _confirming = false;
   bool _simulationAcknowledged = false;
 
   String? _message;
@@ -58,6 +63,16 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   void _setFeeds() {
     _tripFeed = widget.itineraries.watch(widget.uid, widget.tripId);
     _resultFeed = widget.recommendations.watchLatest(widget.tripId);
+  }
+
+  bool _canRequest(TripItinerary trip) {
+    return trip.canEdit &&
+        _ready &&
+        !_checking &&
+        !_busy &&
+        !_confirming &&
+        _pending == null &&
+        _pendingApplication == null;
   }
 
   String _timeLabel(int minute) {
@@ -94,7 +109,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     });
 
     try {
-      final pending = await widget.recommendations.loadPending(
+      final generation = await widget.recommendations.loadPending(
+        widget.uid,
+        widget.tripId,
+      );
+
+      final application = await widget.applications.loadPending(
         widget.uid,
         widget.tripId,
       );
@@ -104,11 +124,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       }
 
       setState(() {
-        _pending = pending;
+        _pending = generation;
+        _pendingApplication = application;
         _ready = true;
 
-        if (pending != null) {
-          final options = pending.options;
+        if (generation != null) {
+          final options = generation.options;
           final start = options['startMinute'];
           final end = options['endMinute'];
 
@@ -121,9 +142,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           }
 
           _simulationAcknowledged = true;
+        }
+
+        if (generation != null || application != null) {
           _message =
               'An earlier planning request is pending. '
-              'Retry it before requesting another comparison.';
+              'Retry it before making another change.';
         }
       });
     } on TripFailure catch (error) {
@@ -133,8 +157,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _recoveryError =
-              'Earlier planning requests could not be checked.';
+          _recoveryError = 'Earlier planning requests could not be checked.';
         });
       }
     } finally {
@@ -145,7 +168,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   }
 
   Future<void> _submit(RecommendationCommand command) async {
-    if (_busy || _checking) {
+    if (_busy || _checking || _confirming) {
       return;
     }
 
@@ -170,8 +193,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
         _pending = null;
         _message = record.status == 'ready'
             ? 'Comparison ready. Review the alternatives below.'
-            : 'Comparison finished without a feasible plan. '
-                  'Your itinerary has not changed.';
+            : 'No feasible plan was returned. Your itinerary has not changed.';
         _setFeeds();
       });
 
@@ -197,8 +219,66 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       if (mounted) {
         setState(() {
           _message =
-              'The comparison could not be confirmed. '
-              'Retry the same request.';
+              'The comparison could not be confirmed. Retry the same request.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _submitApplication(
+    RecommendationApplyCommand command,
+  ) async {
+    if (_busy || _checking || _confirming) {
+      return;
+    }
+
+    setState(() {
+      _pendingApplication = command;
+      _busy = true;
+      _ready = false;
+      _message = null;
+    });
+
+    try {
+      await widget.applications.submit(widget.uid, command);
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _pendingApplication = null;
+        _message = 'Selected plan applied. Open the itinerary to review it.';
+        _setFeeds();
+      });
+
+      await _recover();
+    } on TripFailure catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _message = error.message;
+
+        if (error.terminal) {
+          _pendingApplication = null;
+          _setFeeds();
+        }
+      });
+
+      if (error.terminal) {
+        await _recover();
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _message =
+              'Application could not be confirmed. Retry the same request.';
         });
       }
     } finally {
@@ -209,12 +289,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   }
 
   void _generate(TripItinerary trip) {
-    if (!trip.canEdit ||
-        !_ready ||
-        _checking ||
-        _busy ||
-        _pending != null ||
-        !_form.currentState!.validate()) {
+    if (!_canRequest(trip) || !_form.currentState!.validate()) {
       return;
     }
 
@@ -243,6 +318,67 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           'unavailableActivityIds': [],
           'costOverridesCents': {},
         },
+      ),
+    );
+  }
+
+  Future<void> _confirmApplication(
+    TripItinerary trip,
+    RecommendationRecord record,
+    String method,
+    int? alternativeIndex,
+  ) async {
+    if (!_canRequest(trip) ||
+        record.status != 'ready' ||
+        record.inputRevision != trip.revision) {
+      return;
+    }
+
+    setState(() => _confirming = true);
+
+    bool? confirmed;
+
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Replace the itinerary?'),
+          content: const Text(
+            'This replaces all current itinerary stops with the selected '
+            'plan. Stops outside that plan will be removed.\n\n'
+            'Opening windows and travel times are simulated estimates. '
+            'Confirm real-world details before traveling.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Apply selected plan'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _confirming = false);
+      }
+    }
+
+    if (!mounted || confirmed != true || !_canRequest(trip)) {
+      return;
+    }
+
+    await _submitApplication(
+      RecommendationApplyCommand(
+        id: widget.applications.newRequestId(widget.uid),
+        tripId: widget.tripId,
+        expectedRevision: trip.revision,
+        recommendationId: record.id,
+        method: method,
+        alternativeIndex: alternativeIndex,
       ),
     );
   }
@@ -276,6 +412,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   Widget _metrics(Map<String, dynamic> metrics) {
     final score = metrics['objective'];
     final travel = metrics['travelMinutes'];
+    final coverage = metrics['memberCoverage'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,74 +429,49 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           'Minimum member coverage: '
           '${_percentage(metrics['minimumCoverage'])}',
         ),
-        Text(
-          'Coverage gap: ${_percentage(metrics['coverageGap'])}',
-        ),
+        Text('Coverage gap: ${_percentage(metrics['coverageGap'])}'),
         Text(
           'Objective score: '
           '${score is num && score.isFinite ? score.toStringAsFixed(4) : 'Unavailable'}',
         ),
         ..._texts(metrics['warnings']).map(Text.new),
+        if (coverage is List)
+          ExpansionTile(
+            title: const Text('Coverage per traveler'),
+            children: [
+              for (final value in coverage)
+                Builder(
+                  builder: (context) {
+                    final member = _map(value);
+                    final index = member['memberIndex'];
+
+                    return ListTile(
+                      title: Text(
+                        index is int
+                            ? 'Traveler ${index + 1}'
+                            : 'Traveler',
+                      ),
+                      subtitle: Text(
+                        member['status'] == 'unknown'
+                            ? 'Preferences unavailable; coverage unknown.'
+                            : '${_percentage(member['coverage'])}'
+                                  '${member['status'] == 'neutral' ? ' (neutral value)' : ''}',
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ),
       ],
     );
   }
 
-  Widget _methodCard(
-    String title,
-    dynamic value, {
-    bool optimizer = false,
-  }) {
-    final measured = _map(value);
-    final result = _map(measured['result']);
-    final elapsed = measured['elapsedMs'];
-    final alternatives = result['alternatives'];
+  Widget _stops(dynamic value, RecommendationRecord record) {
+    if (value is! List) {
+      return const Text('Schedule unavailable.');
+    }
 
-    final metrics = optimizer
-        ? alternatives is List && alternatives.isNotEmpty
-              ? _map(_map(alternatives.first)['metrics'])
-              : <String, dynamic>{}
-        : _map(result['metrics']);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            Text('Result: ${result['status'] ?? 'Unavailable'}'),
-            if (optimizer && result['searchStatus'] == 'partial')
-              const Text(
-                'Search time expired. This is a partial search result.',
-              ),
-            if (result['status'] == 'feasible')
-              _metrics(metrics),
-            if (elapsed is num && elapsed.isFinite)
-              Text(
-                'Server method runtime: ${elapsed.toStringAsFixed(1)} ms '
-                '(one run; excludes network time)',
-              ),
-            ..._texts(result['reasons']).map(Text.new),
-            ..._texts(result['warnings']).map(Text.new),
-            ..._texts(result['finalValidationWarnings']).map(Text.new),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _alternative(
-    int index,
-    dynamic value,
-    RecommendationRecord record,
-  ) {
-    final alternative = _map(value);
-    final stops = alternative['stops'];
     final candidates = record.inputSnapshot['candidates'];
-
     final titles = <String, String>{};
 
     if (candidates is List) {
@@ -373,6 +485,44 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       }
     }
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final entry in value)
+          Builder(
+            builder: (context) {
+              final stop = _map(entry);
+              final minute = stop['startMinute'];
+              final activityId = stop['activityId'];
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  '${stop['date'] ?? 'Unknown date'} · '
+                  '${minute is int && minute >= 0 && minute < 1440 ? _timeLabel(minute) : 'Unknown time'}\n'
+                  '${titles[activityId] ?? activityId ?? 'Unknown activity'}',
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _planCard({
+    required String title,
+    required Map<String, dynamic> plan,
+    required RecommendationRecord record,
+    required TripItinerary trip,
+    required String method,
+    required bool allowApply,
+    int? alternativeIndex,
+  }) {
+    final enabled = allowApply &&
+        _canRequest(trip) &&
+        record.inputRevision == trip.revision &&
+        record.status == 'ready';
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -380,52 +530,113 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Optimizer alternative ${index + 1}',
+              title,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            ..._texts(alternative['labels']).map(Text.new),
+            ..._texts(plan['labels']).map(Text.new),
             const SizedBox(height: 8),
-            _metrics(_map(alternative['metrics'])),
+            _metrics(_map(plan['metrics'])),
             const SizedBox(height: 12),
-            if (stops is List)
-              for (final value in stops)
-                Builder(
-                  builder: (context) {
-                    final stop = _map(value);
-                    final minute = stop['startMinute'];
-                    final activityId = stop['activityId'];
-
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        '${stop['date'] ?? 'Unknown date'} · '
-                        '${minute is int && minute >= 0 && minute < 1440 ? _timeLabel(minute) : 'Unknown time'}\n'
-                        '${titles[activityId] ?? activityId ?? 'Unknown activity'}',
-                      ),
-                    );
-                  },
-                ),
-            ..._texts(alternative['warnings']).map(Text.new),
+            _stops(plan['stops'], record),
+            ..._texts(plan['warnings']).map(Text.new),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: enabled
+                  ? () => _confirmApplication(
+                      trip,
+                      record,
+                      method,
+                      alternativeIndex,
+                    )
+                  : null,
+              child: const Text('Review and apply this plan'),
+            ),
           ],
         ),
       ),
     );
   }
 
+  Widget _method(
+    String title,
+    dynamic value,
+    RecommendationRecord record,
+    TripItinerary trip,
+    String method,
+    bool allowApply,
+  ) {
+    final measured = _map(value);
+    final result = _map(measured['result']);
+    final elapsed = measured['elapsedMs'];
+    final alternatives = result['alternatives'];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '$title: ${result['status'] ?? 'Unavailable'}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              if (result['searchStatus'] == 'partial')
+                const Text(
+                  'Search time expired. These are partial search results.',
+                ),
+              if (elapsed is num && elapsed.isFinite)
+                Text(
+                  'Server method runtime: ${elapsed.toStringAsFixed(1)} ms '
+                  '(one run; excludes network time)',
+                ),
+              ..._texts(result['reasons']).map(Text.new),
+              ..._texts(result['warnings']).map(Text.new),
+              ..._texts(result['finalValidationWarnings']).map(Text.new),
+            ],
+          ),
+        ),
+        if (result['status'] == 'feasible')
+          if (method == 'beam')
+            if (alternatives is List)
+              for (var index = 0; index < alternatives.length; index++)
+                _planCard(
+                  title: 'Optimizer alternative ${index + 1}',
+                  plan: _map(alternatives[index]),
+                  record: record,
+                  trip: trip,
+                  method: method,
+                  alternativeIndex: index,
+                  allowApply: allowApply,
+                )
+            else
+              const Text('Optimizer alternatives are unavailable.')
+          else
+            _planCard(
+              title: title,
+              plan: result,
+              record: record,
+              trip: trip,
+              method: method,
+              allowApply: allowApply,
+            ),
+      ],
+    );
+  }
+
   Widget _record(
     RecommendationRecord record,
     TripItinerary trip,
+    bool allowApply,
   ) {
     final comparison = record.comparison;
     final methods = _map(comparison['methods']);
-    final optimizer = _map(_map(methods['optimizer'])['result']);
-    final alternatives = optimizer['alternatives'];
     final provenance = _map(record.inputSnapshot['provenance']);
 
     return ExpansionTile(
-      title: Text(
-        record.createdAt.toIso8601String(),
-      ),
+      key: ValueKey(record.id),
+      title: Text(record.createdAt.toIso8601String()),
       subtitle: Text(
         record.status == 'ready'
             ? 'Comparison available'
@@ -445,8 +656,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
         const Padding(
           padding: EdgeInsets.all(12),
           child: Text(
-            'Simulated planning data. '
-            'Nothing in this comparison has been applied to the trip.',
+            'Opening windows and travel times use simulated planning data. '
+            'Review the schedule before applying it.',
           ),
         ),
         if (comparison['message'] is String)
@@ -454,16 +665,30 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
             padding: const EdgeInsets.all(12),
             child: Text(comparison['message'] as String),
           ),
-        _methodCard('Fixed baseline', methods['fixed']),
-        _methodCard('Greedy baseline', methods['greedy']),
-        _methodCard(
-          'Optimizer: highest-scoring returned alternative',
-          methods['optimizer'],
-          optimizer: true,
+        _method(
+          'Fixed baseline',
+          methods['fixed'],
+          record,
+          trip,
+          'fixed',
+          allowApply,
         ),
-        if (alternatives is List)
-          for (var index = 0; index < alternatives.length; index++)
-            _alternative(index, alternatives[index], record),
+        _method(
+          'Greedy baseline',
+          methods['greedy'],
+          record,
+          trip,
+          'greedy',
+          allowApply,
+        ),
+        _method(
+          'Optimizer',
+          methods['optimizer'],
+          record,
+          trip,
+          'beam',
+          allowApply,
+        ),
         ExpansionTile(
           title: const Text('Planning assumptions'),
           childrenPadding: const EdgeInsets.all(12),
@@ -504,13 +729,14 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       children: [
         if (feed.fromCache)
           const Text(
-            'Showing saved comparisons. Connect to confirm current data.',
+            'Showing saved comparisons. Connect before applying a plan.',
           ),
         if (feed.records.isEmpty)
           const Text('No comparisons yet.')
         else ...[
           const Text('Latest five comparisons'),
-          for (final record in feed.records) _record(record, trip),
+          for (final record in feed.records)
+            _record(record, trip, !feed.fromCache),
         ],
       ],
     );
@@ -526,7 +752,11 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               : 'Planning information could not be loaded.',
         ),
         OutlinedButton(
-          onPressed: _busy || _checking || _pending != null
+          onPressed: _busy ||
+                  _checking ||
+                  _confirming ||
+                  _pending != null ||
+                  _pendingApplication != null
               ? null
               : () {
                   setState(_setFeeds);
@@ -539,8 +769,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   }
 
   Widget _planningForm(TripItinerary trip) {
-    final enabled =
-        trip.canEdit && _ready && !_checking && !_busy && _pending == null;
+    final enabled = _canRequest(trip);
 
     return Form(
       key: _form,
@@ -565,11 +794,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               labelText: 'Daily available start time',
               hintText: 'HH:MM',
             ),
-            validator: (value) {
-              return _parseTime(value ?? '') == null
-                  ? 'Enter a time between 00:00 and 23:59.'
-                  : null;
-            },
+            validator: (value) => _parseTime(value ?? '') == null
+                ? 'Enter a time between 00:00 and 23:59.'
+                : null,
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -591,11 +818,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                 return 'Enter a time between 00:00 and 24:00.';
               }
 
-              if (start != null && end <= start) {
-                return 'The end must be later than the start.';
-              }
-
-              return null;
+              return start != null && end <= start
+                  ? 'The end must be later than the start.'
+                  : null;
             },
           ),
           CheckboxListTile(
@@ -620,7 +845,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           if (!trip.canEdit)
             const Text(
               'You can view comparisons. Only owners and editors '
-              'can request new ones.',
+              'can request or apply plans.',
             ),
         ],
       ),
@@ -630,12 +855,14 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !_busy && _pending == null,
+      canPop: !_busy &&
+          !_confirming &&
+          _pending == null &&
+          _pendingApplication == null,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && mounted) {
           setState(() {
-            _message =
-                'Confirm the pending planning request before leaving.';
+            _message = 'Confirm the pending planning request before leaving.';
           });
         }
       },
@@ -647,7 +874,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
             if (_checking || _busy)
               LinearProgressIndicator(
                 semanticsLabel: _busy
-                    ? 'Waiting for recommendation confirmation'
+                    ? 'Waiting for planning confirmation'
                     : 'Checking earlier planning requests',
               ),
             if (_message != null) ...[
@@ -665,11 +892,21 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => _submit(_pending!),
-                child: const Text('Retry same request'),
+                child: const Text('Retry planning request'),
+              ),
+            ],
+            if (_pendingApplication != null &&
+                !_checking &&
+                !_busy) ...[
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => _submitApplication(_pendingApplication!),
+                child: const Text('Retry plan application'),
               ),
             ],
             if (!_ready &&
                 _pending == null &&
+                _pendingApplication == null &&
                 !_checking &&
                 !_busy) ...[
               const SizedBox(height: 12),
