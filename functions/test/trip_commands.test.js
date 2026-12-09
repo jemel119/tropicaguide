@@ -237,6 +237,8 @@ test(
       "request-one",
     );
 
+    assert.equal(result.status, "succeeded");
+
     const member = await db.doc(
       `trips/${result.tripId}/members/alice`,
     ).get();
@@ -249,17 +251,20 @@ test(
 );
 
 test(
-  "Consented preferences are copied into membership",
+  "Consented preferences remain private instead of being copied into membership",
   async () => {
-    await db.doc(
+    const preferencesRef = db.doc(
       "users/alice/private/preferences",
-    ).set({
+    );
+
+    const preferences = {
       interests: ["Culture"],
       dailyBudgetCents: 2500,
       requiresStepFree: true,
       sharePlanningPreferences: true,
-    });
+    };
 
+    await preferencesRef.set(preferences);
     await request();
 
     const result = await processCreateTrip(
@@ -268,17 +273,35 @@ test(
       "request-one",
     );
 
+    assert.equal(result.status, "succeeded");
+
     const member = await db.doc(
       `trips/${result.tripId}/members/alice`,
     ).get();
 
-    assert.deepEqual(
+    assert.equal(member.exists, true);
+    assert.equal(member.data().role, "owner");
+    assert.equal(
       member.data().planningPreferences,
-      {
-        interests: ["Culture"],
-        dailyBudgetCents: 2500,
-        requiresStepFree: true,
-      },
+      null,
+    );
+
+    for (const field of [
+      "interests",
+      "dailyBudgetCents",
+      "requiresStepFree",
+      "sharePlanningPreferences",
+    ]) {
+      assert.equal(
+        Object.hasOwn(member.data(), field),
+        false,
+        `${field} must not be copied into membership`,
+      );
+    }
+
+    assert.deepEqual(
+      (await preferencesRef.get()).data(),
+      preferences,
     );
   },
 );
