@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -56,11 +55,7 @@ class _MediaScreenState extends State<MediaScreen> {
   bool get _isProfile => widget.tripId == null;
 
   bool get _working {
-    return _picking ||
-        _recovering ||
-        _uploading ||
-        _deleting ||
-        _confirming;
+    return _picking || _recovering || _uploading || _deleting || _confirming;
   }
 
   bool get _canChange => _canEdit && !_loading && !_working;
@@ -115,10 +110,7 @@ class _MediaScreenState extends State<MediaScreen> {
       if (_isProfile) {
         bytes = await widget.repository.loadProfile(widget.uid);
       } else {
-        final trip = await widget.itineraries!.load(
-          widget.uid,
-          widget.tripId!,
-        );
+        final trip = await widget.itineraries!.load(widget.uid, widget.tripId!);
 
         canEdit = trip.canEdit;
         targetLabel = trip.title;
@@ -160,17 +152,13 @@ class _MediaScreenState extends State<MediaScreen> {
     final length = await file.length();
 
     if (length < 1 || length > MediaRepository.maximumBytes) {
-      throw const MediaFailure(
-        'Choose a nonempty image no larger than 5 MiB.',
-      );
+      throw const MediaFailure('Choose a nonempty image no larger than 5 MiB.');
     }
 
     final bytes = await file.readAsBytes();
 
     if (bytes.isEmpty || bytes.length > MediaRepository.maximumBytes) {
-      throw const MediaFailure(
-        'Choose a nonempty image no larger than 5 MiB.',
-      );
+      throw const MediaFailure('Choose a nonempty image no larger than 5 MiB.');
     }
 
     ui.Codec? codec;
@@ -440,9 +428,7 @@ class _MediaScreenState extends State<MediaScreen> {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Remove stored image?'),
-          content: Text(
-            'Remove the stored image for $_targetLabel?',
-          ),
+          content: Text('Remove the stored image for $_targetLabel?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -491,8 +477,7 @@ class _MediaScreenState extends State<MediaScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _error =
-              'Image removal could not be confirmed. Reload and retry.';
+          _error = 'Image removal could not be confirmed. Reload and retry.';
         });
       }
     } finally {
@@ -525,17 +510,12 @@ class _MediaScreenState extends State<MediaScreen> {
           padding: const EdgeInsets.all(24),
           children: [
             if (_targetLabel.isNotEmpty)
-              Text(
-                _targetLabel,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              Text(_targetLabel, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             const Text('JPEG, PNG, or WebP · Maximum 5 MiB'),
             const SizedBox(height: 16),
             if (_loading || _picking || _recovering || _deleting)
-              const LinearProgressIndicator(
-                semanticsLabel: 'Processing image',
-              ),
+              const LinearProgressIndicator(semanticsLabel: 'Processing image'),
             if (_uploading) ...[
               LinearProgressIndicator(
                 value: _progress,
@@ -599,9 +579,7 @@ class _MediaScreenState extends State<MediaScreen> {
               child: const Text('Choose image'),
             ),
             FilledButton(
-              onPressed: _canChange && _selectedImage != null
-                  ? _upload
-                  : null,
+              onPressed: _canChange && _selectedImage != null ? _upload : null,
               child: const Text('Upload selected image'),
             ),
             if (_selectedImage != null)

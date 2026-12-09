@@ -52,8 +52,9 @@ Future<void> main() async {
         packing: FirestorePackingRepository(firestore),
         checklists: FirestoreChecklistRepository(firestore),
         recommendations: FirestoreRecommendationRepository(firestore),
-        recommendationApplications:
-            FirestoreRecommendationApplyRepository(firestore),
+        recommendationApplications: FirestoreRecommendationApplyRepository(
+          firestore,
+        ),
         tripUpdates: FirestoreTripUpdateRepository(firestore),
         tripDeletions: FirestoreTripDeleteRepository(firestore),
         media: CloudStorageMediaRepository(FirebaseStorage.instance),
@@ -100,9 +101,7 @@ class TropicaGuideApp extends StatelessWidget {
       title: 'TropicaGuide',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF24594B),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF24594B)),
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
         ),
@@ -220,10 +219,7 @@ class _SignedInHomeState extends State<SignedInHome> {
 
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => MediaScreen(
-          uid: widget.user.uid,
-          repository: media,
-        ),
+        builder: (_) => MediaScreen(uid: widget.user.uid, repository: media),
       ),
     );
   }
@@ -321,7 +317,7 @@ class _SignedInHomeState extends State<SignedInHome> {
         screen = ItineraryScreen(
           uid: widget.user.uid,
           tripId: tripId,
-          itineraries: itineraries,
+          repository: itineraries,
         );
       case _TripDestination.edit:
         if (tripUpdates == null) {
@@ -405,9 +401,8 @@ class _SignedInHomeState extends State<SignedInHome> {
         );
     }
 
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   @override
@@ -429,10 +424,7 @@ class _SignedInHomeState extends State<SignedInHome> {
             user: widget.user,
           ),
           if (collaboration != null)
-            InvitationsScreen(
-              uid: widget.user.uid,
-              collaboration: collaboration,
-            ),
+            InvitationsScreen(uid: widget.user.uid, repository: collaboration),
         ],
       ),
       floatingActionButton: _selected == 1 && widget.media != null

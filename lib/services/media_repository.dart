@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
 class MediaFailure implements Exception {
@@ -33,11 +32,7 @@ abstract class MediaRepository {
 
   MediaUpload uploadProfile(String uid, Uint8List bytes);
 
-  MediaUpload uploadTripCover(
-    String uid,
-    String tripId,
-    Uint8List bytes,
-  );
+  MediaUpload uploadTripCover(String uid, String tripId, Uint8List bytes);
 
   Future<void> deleteProfile(String uid);
 
@@ -65,11 +60,7 @@ class CloudStorageMediaRepository implements MediaRepository {
     }
   }
 
-  static bool _hasBytes(
-    Uint8List bytes,
-    int offset,
-    List<int> expected,
-  ) {
+  static bool _hasBytes(Uint8List bytes, int offset, List<int> expected) {
     if (bytes.length < offset + expected.length) {
       return false;
     }
@@ -85,20 +76,14 @@ class CloudStorageMediaRepository implements MediaRepository {
 
   static String _contentType(Uint8List bytes) {
     if (bytes.isEmpty || bytes.length > MediaRepository.maximumBytes) {
-      throw const MediaFailure(
-        'Choose a nonempty image no larger than 5 MiB.',
-      );
+      throw const MediaFailure('Choose a nonempty image no larger than 5 MiB.');
     }
 
     if (_hasBytes(bytes, 0, [0xFF, 0xD8, 0xFF])) {
       return 'image/jpeg';
     }
 
-    if (_hasBytes(
-      bytes,
-      0,
-      [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
-    )) {
+    if (_hasBytes(bytes, 0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
       return 'image/png';
     }
 
@@ -112,9 +97,7 @@ class CloudStorageMediaRepository implements MediaRepository {
 
   Future<Uint8List?> _load(String path) async {
     try {
-      return await _storage.ref(path).getData(
-        MediaRepository.maximumBytes,
-      );
+      return await _storage.ref(path).getData(MediaRepository.maximumBytes);
     } on FirebaseException catch (error) {
       if (error.code == 'object-not-found') {
         return null;
@@ -126,38 +109,36 @@ class CloudStorageMediaRepository implements MediaRepository {
     }
   }
 
-  MediaUpload _upload(
-    String uid,
-    String path,
-    Uint8List bytes,
-  ) {
+  MediaUpload _upload(String uid, String path, Uint8List bytes) {
     _validateId(uid);
 
     final contentType = _contentType(bytes);
 
     try {
-      final task = _storage.ref(path).putData(
-        bytes,
-        SettableMetadata(
-          contentType: contentType,
-          cacheControl: 'private, no-store, max-age=0',
-          customMetadata: {
-            'ownerUid': uid,
-          },
-        ),
-      );
+      final task = _storage
+          .ref(path)
+          .putData(
+            bytes,
+            SettableMetadata(
+              contentType: contentType,
+              cacheControl: 'private, no-store, max-age=0',
+              customMetadata: {'ownerUid': uid},
+            ),
+          );
 
-      final progress = task.snapshotEvents.map((snapshot) {
-        if (snapshot.totalBytes <= 0) {
-          return 0.0;
-        }
+      final progress = task.snapshotEvents
+          .map((snapshot) {
+            if (snapshot.totalBytes <= 0) {
+              return 0.0;
+            }
 
-        return (snapshot.bytesTransferred / snapshot.totalBytes)
-            .clamp(0.0, 1.0)
-            .toDouble();
-      }).handleError((Object error, StackTrace stackTrace) {
-        throw _failure(error);
-      });
+            return (snapshot.bytesTransferred / snapshot.totalBytes)
+                .clamp(0.0, 1.0)
+                .toDouble();
+          })
+          .handleError((Object error, StackTrace stackTrace) {
+            throw _failure(error);
+          });
 
       final completed = task.then<void>(
         (_) {},
@@ -210,11 +191,7 @@ class CloudStorageMediaRepository implements MediaRepository {
   }
 
   @override
-  MediaUpload uploadTripCover(
-    String uid,
-    String tripId,
-    Uint8List bytes,
-  ) {
+  MediaUpload uploadTripCover(String uid, String tripId, Uint8List bytes) {
     return _upload(uid, _tripPath(tripId), bytes);
   }
 
