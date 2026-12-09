@@ -1,7 +1,11 @@
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
+const { getMessaging } = require("firebase-admin/messaging");
 const { getStorage } = require("firebase-admin/storage");
-const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const {
+  onDocumentCreated,
+  onDocumentUpdated,
+} = require("firebase-functions/v2/firestore");
 const { onObjectFinalized } = require("firebase-functions/v2/storage");
 
 const { processCreateTrip } = require("./trip_commands");
@@ -20,6 +24,12 @@ const {
 const {
   processRecommendationApplyRequest,
 } = require("./recommendation_apply_commands");
+const {
+  processRequestNotifications,
+} = require("./notification_commands");
+const {
+  processInboxNotification,
+} = require("./notification_delivery");
 
 initializeApp();
 
@@ -31,6 +41,15 @@ const options = {
   timeoutSeconds: 60,
   retry: true,
 };
+
+function becameSuccessful(change) {
+  if (!change) {
+    return false;
+  }
+
+  return change.before.data()?.status !== "succeeded" &&
+    change.after.data()?.status === "succeeded";
+}
 
 exports.createTrip = onDocumentCreated(
   {
@@ -210,6 +229,64 @@ exports.applyRecommendation = onDocumentCreated(
       getFirestore(),
       event.params.uid,
       event.params.requestId,
+    );
+  },
+);
+
+exports.notifyCollaboration = onDocumentUpdated(
+  {
+    ...options,
+    document: "users/{uid}/collaborationRequests/{requestId}",
+  },
+  async (event) => {
+    if (!becameSuccessful(event.data)) {
+      return;
+    }
+
+    await processRequestNotifications(
+      getFirestore(),
+      "collaboration",
+      event.params.uid,
+      event.params.requestId,
+    );
+  },
+);
+
+exports.notifyItinerary = onDocumentUpdated(
+  {
+    ...options,
+    document: "users/{uid}/itineraryRequests/{requestId}",
+  },
+  async (event) => {
+    if (!becameSuccessful(event.data)) {
+      return;
+    }
+
+    await processRequestNotifications(
+      getFirestore(),
+      "itinerary",
+      event.params.uid,
+      event.params.requestId,
+    );
+  },
+);
+
+exports.deliverInboxNotification = onDocumentCreated(
+  {
+    ...options,
+    document: "users/{uid}/notifications/{notificationId}",
+    timeoutSeconds: 120,
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    await processInboxNotification(
+      getFirestore(),
+      getMessaging(),
+      event.params.uid,
+      event.params.notificationId,
     );
   },
 );
