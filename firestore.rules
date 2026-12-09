@@ -615,6 +615,58 @@ service cloud.firestore {
         && canEditTrip(request.resource.data.tripId);
     }
 
+    match /users/{uid}/recommendationApplyRequests/{requestId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && validId(requestId)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && validId(request.resource.data.tripId)
+        && request.resource.data.expectedRevision is int
+        && request.resource.data.expectedRevision >= 1
+        && request.resource.data.expectedRevision < 9007199254740991
+        && request.resource.data.action == 'apply'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.payload is map
+        && request.resource.data.payload.keys().hasAll([
+          'recommendationId', 'method', 'alternativeIndex'
+        ])
+        && request.resource.data.payload.keys().hasOnly([
+          'recommendationId', 'method', 'alternativeIndex'
+        ])
+        && request.resource.data.payload.recommendationId is string
+        && request.resource.data.payload.recommendationId.matches(
+          '^[a-f0-9]{64}$'
+        )
+        && request.resource.data.payload.method in [
+          'fixed', 'greedy', 'beam'
+        ]
+        && (
+          (
+            request.resource.data.payload.method == 'beam'
+            && request.resource.data.payload.alternativeIndex is int
+            && request.resource.data.payload.alternativeIndex >= 0
+            && request.resource.data.payload.alternativeIndex <= 2
+          )
+          ||
+          (
+            request.resource.data.payload.method in ['fixed', 'greedy']
+            && request.resource.data.payload.alternativeIndex == null
+          )
+        )
+        && canEditTrip(request.resource.data.tripId);
+    } 
+
     match /trips/{tripId} {
       allow read: if request.auth != null
         && request.auth.uid in resource.data.memberIds;
