@@ -27,8 +27,10 @@ import 'services/profile_repository.dart';
 import 'services/recommendation_apply_repository.dart';
 import 'services/recommendation_repository.dart';
 import 'services/trip_delete_repository.dart';
+import 'services/trip_deletion_recovery_repository.dart';
 import 'services/trip_repository.dart';
 import 'services/trip_update_repository.dart';
+import 'widgets/trip_deletion_recovery_banner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,11 +54,11 @@ Future<void> main() async {
         packing: FirestorePackingRepository(firestore),
         checklists: FirestoreChecklistRepository(firestore),
         recommendations: FirestoreRecommendationRepository(firestore),
-        recommendationApplications: FirestoreRecommendationApplyRepository(
-          firestore,
-        ),
+        recommendationApplications:
+            FirestoreRecommendationApplyRepository(firestore),
         tripUpdates: FirestoreTripUpdateRepository(firestore),
         tripDeletions: FirestoreTripDeleteRepository(firestore),
+        deletionRecovery: FirestoreTripDeletionRecoveryRepository(firestore),
         media: CloudStorageMediaRepository(FirebaseStorage.instance),
       ),
     );
@@ -79,6 +81,7 @@ class TropicaGuideApp extends StatelessWidget {
     this.recommendationApplications,
     this.tripUpdates,
     this.tripDeletions,
+    this.deletionRecovery,
     this.media,
   });
 
@@ -93,6 +96,7 @@ class TropicaGuideApp extends StatelessWidget {
   final RecommendationApplyRepository? recommendationApplications;
   final TripUpdateRepository? tripUpdates;
   final TripDeleteRepository? tripDeletions;
+  final TripDeletionRecoveryRepository? deletionRecovery;
   final MediaRepository? media;
 
   @override
@@ -101,7 +105,9 @@ class TropicaGuideApp extends StatelessWidget {
       title: 'TropicaGuide',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF24594B)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF24594B),
+        ),
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
         ),
@@ -152,6 +158,7 @@ class TropicaGuideApp extends StatelessWidget {
             recommendationApplications: recommendationApplications,
             tripUpdates: tripUpdates,
             tripDeletions: tripDeletions,
+            deletionRecovery: deletionRecovery,
             media: media,
           );
         },
@@ -186,6 +193,7 @@ class SignedInHome extends StatefulWidget {
     this.recommendationApplications,
     this.tripUpdates,
     this.tripDeletions,
+    this.deletionRecovery,
     this.media,
   });
 
@@ -201,6 +209,7 @@ class SignedInHome extends StatefulWidget {
   final RecommendationApplyRepository? recommendationApplications;
   final TripUpdateRepository? tripUpdates;
   final TripDeleteRepository? tripDeletions;
+  final TripDeletionRecoveryRepository? deletionRecovery;
   final MediaRepository? media;
 
   @override
@@ -219,7 +228,30 @@ class _SignedInHomeState extends State<SignedInHome> {
 
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => MediaScreen(uid: widget.user.uid, repository: media),
+        builder: (_) => MediaScreen(
+          uid: widget.user.uid,
+          repository: media,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _resumeTripDeletion(String tripId) async {
+    final itineraries = widget.itineraries;
+    final deletions = widget.tripDeletions;
+
+    if (itineraries == null || deletions == null) {
+      return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => TripDeleteScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          itineraries: itineraries,
+          deletions: deletions,
+        ),
       ),
     );
   }
@@ -401,22 +433,38 @@ class _SignedInHomeState extends State<SignedInHome> {
         );
     }
 
-    await Navigator.of(context)
-        .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final collaboration = widget.collaboration;
+    final deletionRecovery = widget.deletionRecovery;
 
     return Scaffold(
       body: IndexedStack(
         index: _selected,
         children: [
-          TripsScreen(
-            uid: widget.user.uid,
-            trips: widget.trips,
-            onOpenTrip: widget.itineraries == null ? null : _openTrip,
+          Column(
+            children: [
+              if (deletionRecovery != null &&
+                  widget.tripDeletions != null &&
+                  widget.itineraries != null)
+                TripDeletionRecoveryBanner(
+                  uid: widget.user.uid,
+                  repository: deletionRecovery,
+                  onResume: _resumeTripDeletion,
+                ),
+              Expanded(
+                child: TripsScreen(
+                  uid: widget.user.uid,
+                  trips: widget.trips,
+                  onOpenTrip: widget.itineraries == null ? null : _openTrip,
+                ),
+              ),
+            ],
           ),
           AccountScreen(
             auth: widget.auth,
@@ -424,7 +472,10 @@ class _SignedInHomeState extends State<SignedInHome> {
             user: widget.user,
           ),
           if (collaboration != null)
-            InvitationsScreen(uid: widget.user.uid, repository: collaboration),
+            InvitationsScreen(
+              uid: widget.user.uid,
+              repository: collaboration,
+            ),
         ],
       ),
       floatingActionButton: _selected == 1 && widget.media != null
