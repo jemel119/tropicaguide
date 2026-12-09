@@ -322,7 +322,7 @@ async function processRecommendationRequest(db, uid, requestId) {
 
     let currentInput;
 
-    try { 
+    try {
     currentInput = attachWeather(
         buildPlanningInput({
           ...current,
