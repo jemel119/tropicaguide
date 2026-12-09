@@ -343,9 +343,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
         builder: (context) {
           return AlertDialog(
             title: const Text('Remove activity?'),
-            content: Text(
-              'Remove "${stop.title}" from this itinerary?',
-            ),
+            content: Text('Remove "${stop.title}" from this itinerary?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -403,10 +401,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
   Widget _notice(String text) {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Semantics(
-        liveRegion: true,
-        child: Text(text),
-      ),
+      child: Semantics(liveRegion: true, child: Text(text)),
     );
   }
 
@@ -420,8 +415,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && mounted) {
           setState(() {
-            _message =
-                'Confirm the pending change before leaving this screen.';
+            _message = 'Confirm the pending change before leaving this screen.';
           });
         }
       },
@@ -459,9 +453,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      '${itinerary.startDate} to ${itinerary.endDate}',
-                    ),
+                    Text('${itinerary.startDate} to ${itinerary.endDate}'),
                     const Text('Times use America/New_York.'),
                     const SizedBox(height: 8),
                     Text(
@@ -469,8 +461,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                       'USD ${_money(itinerary.estimatedCostCents)}\n'
                       'Trip budget: USD ${_money(itinerary.budgetCents)}',
                     ),
-                    if (itinerary.estimatedCostCents >
-                        itinerary.budgetCents)
+                    if (itinerary.estimatedCostCents > itinerary.budgetCents)
                       const Text(
                         'Estimated activity costs exceed the trip budget.',
                       ),
@@ -479,8 +470,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                     if (itinerary.canEdit) ...[
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed:
-                            _canChange && itinerary.stops.length < 8
+                        onPressed: _canChange && itinerary.stops.length < 8
                             ? () => _openEditor()
                             : null,
                         icon: const Icon(Icons.add),
@@ -502,9 +492,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                       child: const Text('Retry same request'),
                     ),
                   ],
-                  if ((!_recoveryReady ||
-                          _needsReload ||
-                          _loadError != null) &&
+                  if ((!_recoveryReady || _needsReload || _loadError != null) &&
                       _pending == null &&
                       !working) ...[
                     const SizedBox(height: 12),
@@ -526,9 +514,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                       ),
                     )
                   : itinerary.stops.isEmpty
-                  ? const Center(
-                      child: Text('No activities scheduled yet.'),
-                    )
+                  ? const Center(child: Text('No activities scheduled yet.'))
                   : ReorderableListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                       buildDefaultDragHandles: false,
@@ -586,8 +572,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                                           value: 'up',
                                           child: Text('Move up'),
                                         ),
-                                      if (index <
-                                          itinerary.stops.length - 1)
+                                      if (index < itinerary.stops.length - 1)
                                         const PopupMenuItem(
                                           value: 'down',
                                           child: Text('Move down'),

@@ -37,10 +37,7 @@ class ItineraryStop {
 
   String get endLabel => _formatMinute(endMinute);
 
-  factory ItineraryStop.fromMap(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory ItineraryStop.fromMap(String id, Map<String, dynamic> data) {
     final activityId = data['activityId'];
     final title = data['title'];
     final date = data['date'];
@@ -91,10 +88,7 @@ class ItineraryStop {
     };
   }
 
-  void validate({
-    String? tripStartDate,
-    String? tripEndDate,
-  }) {
+  void validate({String? tripStartDate, String? tripEndDate}) {
     if (id.trim().isEmpty || activityId.trim().isEmpty) {
       throw const ItineraryValidationException(
         'An itinerary stop must identify its activity.',
@@ -120,9 +114,7 @@ class ItineraryStop {
     }
 
     if (tripEndDate != null && !_isCalendarDate(tripEndDate)) {
-      throw const ItineraryValidationException(
-        'The trip end date is invalid.',
-      );
+      throw const ItineraryValidationException('The trip end date is invalid.');
     }
 
     if (tripStartDate != null &&
@@ -189,9 +181,7 @@ class ItineraryStop {
 
     final parsed = DateTime.utc(year, month, day);
 
-    return parsed.year == year &&
-        parsed.month == month &&
-        parsed.day == day;
+    return parsed.year == year && parsed.month == month && parsed.day == day;
   }
 
   static String _formatMinute(int minute) {

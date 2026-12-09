@@ -140,10 +140,7 @@ class FirestoreItineraryRepository implements ItineraryRepository {
   }
 
   @override
-  Future<ItineraryCommand?> loadPending(
-    String uid,
-    String tripId,
-  ) async {
+  Future<ItineraryCommand?> loadPending(String uid, String tripId) async {
     try {
       final snapshot = await _requests(uid)
           .where('tripId', isEqualTo: tripId)
@@ -152,8 +149,7 @@ class FirestoreItineraryRepository implements ItineraryRepository {
           .limit(1)
           .get(const GetOptions(source: Source.server));
 
-      if (snapshot.metadata.isFromCache ||
-          snapshot.metadata.hasPendingWrites) {
+      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
         throw const TripFailure(
           'Earlier itinerary requests could not be confirmed. '
           'Connect and retry.',
@@ -166,11 +162,7 @@ class FirestoreItineraryRepository implements ItineraryRepository {
 
       final document = snapshot.docs.single;
 
-      return ItineraryCommand.fromRequest(
-        document.id,
-        uid,
-        document.data(),
-      );
+      return ItineraryCommand.fromRequest(document.id, uid, document.data());
     } on TripFailure {
       rethrow;
     } on FirebaseException catch (error) {
@@ -261,10 +253,7 @@ class FirestoreItineraryRepository implements ItineraryRepository {
 
           final stop = ItineraryStop.fromMap(id, data);
 
-          stop.validate(
-            tripStartDate: startDate,
-            tripEndDate: endDate,
-          );
+          stop.validate(tripStartDate: startDate, tripEndDate: endDate);
 
           stops.add(stop);
         }
@@ -307,8 +296,7 @@ class FirestoreItineraryRepository implements ItineraryRepository {
           if (existing == null ||
               expected.entries.any(
                 (entry) =>
-                    _canonical(existing[entry.key]) !=
-                    _canonical(entry.value),
+                    _canonical(existing[entry.key]) != _canonical(entry.value),
               )) {
             throw const TripFailure(
               'This request ID belongs to a different change.',
@@ -347,17 +335,14 @@ class FirestoreItineraryRepository implements ItineraryRepository {
         final message = result['error'];
 
         throw TripFailure(
-          message is String
-              ? message
-              : 'This itinerary change was rejected.',
+          message is String ? message : 'This itinerary change was rejected.',
           terminal: true,
         );
       }
 
       final revision = result['resultRevision'];
 
-      if (revision is! int ||
-          revision != command.expectedRevision + 1) {
+      if (revision is! int || revision != command.expectedRevision + 1) {
         throw const TripFailure(
           'The change result could not be confirmed. '
           'Retry the same request.',
@@ -386,9 +371,7 @@ class FirestoreItineraryRepository implements ItineraryRepository {
       if (input is Map) {
         final keys = input.keys.cast<String>().toList()..sort();
 
-        return {
-          for (final key in keys) key: normalize(input[key]),
-        };
+        return {for (final key in keys) key: normalize(input[key])};
       }
 
       if (input is List) {
@@ -411,13 +394,9 @@ class FirestoreItineraryRepository implements ItineraryRepository {
         );
       case 'unavailable':
       case 'deadline-exceeded':
-        return const TripFailure(
-          'Connect to the internet and retry.',
-        );
+        return const TripFailure('Connect to the internet and retry.');
       case 'aborted':
-        return const TripFailure(
-          'The trip is changing. Please retry.',
-        );
+        return const TripFailure('The trip is changing. Please retry.');
       case 'failed-precondition':
         return const TripFailure(
           'The itinerary service is not ready. '

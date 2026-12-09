@@ -14,8 +14,7 @@ class InvitationsScreen extends StatefulWidget {
   final CollaborationRepository repository;
 
   @override
-  State<InvitationsScreen> createState() =>
-      _InvitationsScreenState();
+  State<InvitationsScreen> createState() => _InvitationsScreenState();
 }
 
 class _InvitationsScreenState extends State<InvitationsScreen> {
@@ -161,10 +160,7 @@ class _InvitationsScreenState extends State<InvitationsScreen> {
     );
   }
 
-  Widget _invitationCard(
-    TripInvitation invitation,
-    bool fromCache,
-  ) {
+  Widget _invitationCard(TripInvitation invitation, bool fromCache) {
     final expired = invitation.isExpiredAt(DateTime.now());
     final canRespond =
         _ready && !_checking && !_busy && _pending == null && !fromCache;
@@ -249,9 +245,7 @@ class _InvitationsScreenState extends State<InvitationsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (feed.fromCache) ...[
-          const Text(
-            'Showing saved invitations. Connect before responding.',
-          ),
+          const Text('Showing saved invitations. Connect before responding.'),
           const SizedBox(height: 12),
         ],
         if (feed.invitations.isEmpty)
@@ -301,17 +295,11 @@ class _InvitationsScreenState extends State<InvitationsScreen> {
               ),
             if (_message != null) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_message!),
-              ),
+              Semantics(liveRegion: true, child: Text(_message!)),
             ],
             if (_recoveryError != null) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_recoveryError!),
-              ),
+              Semantics(liveRegion: true, child: Text(_recoveryError!)),
             ],
             if (_pending != null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
@@ -320,10 +308,7 @@ class _InvitationsScreenState extends State<InvitationsScreen> {
                 child: const Text('Retry same request'),
               ),
             ],
-            if (!_ready &&
-                _pending == null &&
-                !_checking &&
-                !_busy) ...[
+            if (!_ready && _pending == null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _recover,

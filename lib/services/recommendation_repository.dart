@@ -96,10 +96,7 @@ class RecommendationRecord {
   Map<String, dynamic> get inputSnapshot =>
       Map<String, dynamic>.from(jsonDecode(_encodedInputSnapshot) as Map);
 
-  factory RecommendationRecord.fromMap(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory RecommendationRecord.fromMap(String id, Map<String, dynamic> data) {
     final revision = data['inputRevision'];
     final status = data['status'];
     final createdAt = data['createdAt'];
@@ -139,10 +136,7 @@ class RecommendationRecord {
 }
 
 class RecommendationFeed {
-  const RecommendationFeed({
-    required this.records,
-    required this.fromCache,
-  });
+  const RecommendationFeed({required this.records, required this.fromCache});
 
   final List<RecommendationRecord> records;
   final bool fromCache;
@@ -153,15 +147,9 @@ abstract class RecommendationRepository {
 
   Stream<RecommendationFeed> watchLatest(String tripId);
 
-  Future<RecommendationCommand?> loadPending(
-    String uid,
-    String tripId,
-  );
+  Future<RecommendationCommand?> loadPending(String uid, String tripId);
 
-  Future<RecommendationRecord> load(
-    String tripId,
-    String recommendationId,
-  );
+  Future<RecommendationRecord> load(String tripId, String recommendationId);
 
   Future<RecommendationRecord> submit(
     String uid,
@@ -169,8 +157,7 @@ abstract class RecommendationRepository {
   );
 }
 
-class FirestoreRecommendationRepository
-    implements RecommendationRepository {
+class FirestoreRecommendationRepository implements RecommendationRepository {
   FirestoreRecommendationRepository(this._firestore);
 
   final FirebaseFirestore _firestore;
@@ -202,10 +189,8 @@ class FirestoreRecommendationRepository
           (snapshot) => RecommendationFeed(
             records: List.unmodifiable(
               snapshot.docs.map(
-                (document) => RecommendationRecord.fromMap(
-                  document.id,
-                  document.data(),
-                ),
+                (document) =>
+                    RecommendationRecord.fromMap(document.id, document.data()),
               ),
             ),
             fromCache: snapshot.metadata.isFromCache,
@@ -215,10 +200,7 @@ class FirestoreRecommendationRepository
   }
 
   @override
-  Future<RecommendationCommand?> loadPending(
-    String uid,
-    String tripId,
-  ) async {
+  Future<RecommendationCommand?> loadPending(String uid, String tripId) async {
     try {
       final snapshot = await _requests(uid)
           .where('tripId', isEqualTo: tripId)
@@ -227,8 +209,7 @@ class FirestoreRecommendationRepository
           .limit(1)
           .get(const GetOptions(source: Source.server));
 
-      if (snapshot.metadata.isFromCache ||
-          snapshot.metadata.hasPendingWrites) {
+      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
         throw const TripFailure(
           'Earlier recommendation requests could not be confirmed.',
         );
@@ -274,10 +255,7 @@ class FirestoreRecommendationRepository
         );
       }
 
-      return RecommendationRecord.fromMap(
-        snapshot.id,
-        snapshot.data()!,
-      );
+      return RecommendationRecord.fromMap(snapshot.id, snapshot.data()!);
     } on TripFailure {
       rethrow;
     } on FirebaseException catch (error) {
@@ -306,8 +284,7 @@ class FirestoreRecommendationRepository
           if (existing == null ||
               expected.entries.any(
                 (entry) =>
-                    _canonical(existing[entry.key]) !=
-                    _canonical(entry.value),
+                    _canonical(existing[entry.key]) != _canonical(entry.value),
               )) {
             throw const TripFailure(
               'This request ID belongs to a different recommendation request.',
@@ -346,9 +323,7 @@ class FirestoreRecommendationRepository
         final error = result['error'];
 
         throw TripFailure(
-          error is String
-              ? error
-              : 'The recommendation request was rejected.',
+          error is String ? error : 'The recommendation request was rejected.',
           terminal: true,
         );
       }
@@ -395,9 +370,7 @@ class FirestoreRecommendationRepository
       if (input is Map) {
         final keys = input.keys.cast<String>().toList()..sort();
 
-        return {
-          for (final key in keys) key: normalize(input[key]),
-        };
+        return {for (final key in keys) key: normalize(input[key])};
       }
 
       if (input is List) {
@@ -419,9 +392,7 @@ class FirestoreRecommendationRepository
       throw _failure(error);
     }
 
-    throw const TripFailure(
-      'Recommendation information could not be loaded.',
-    );
+    throw const TripFailure('Recommendation information could not be loaded.');
   }
 
   static TripFailure _failure(FirebaseException error) {
@@ -434,13 +405,9 @@ class FirestoreRecommendationRepository
         );
       case 'unavailable':
       case 'deadline-exceeded':
-        return const TripFailure(
-          'Connect to the internet and retry.',
-        );
+        return const TripFailure('Connect to the internet and retry.');
       case 'aborted':
-        return const TripFailure(
-          'The trip is changing. Please retry.',
-        );
+        return const TripFailure('The trip is changing. Please retry.');
       case 'failed-precondition':
         return const TripFailure(
           'The recommendation service is not ready. '

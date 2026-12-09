@@ -51,10 +51,7 @@ class DiscoveryActivity {
   final DateTime verifiedAt;
   final String sourceUrl;
 
-  factory DiscoveryActivity.fromMap(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory DiscoveryActivity.fromMap(String id, Map<String, dynamic> data) {
     final title = data['title'];
     final description = data['description'];
     final destinationId = data['destinationId'];
@@ -108,21 +105,15 @@ class DiscoveryActivity {
 
   void validate() {
     if (!RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(id)) {
-      throw const ActivityDataException(
-        'The activity identifier is invalid.',
-      );
+      throw const ActivityDataException('The activity identifier is invalid.');
     }
 
     if (title.trim().isEmpty || title.length > 120) {
-      throw const ActivityDataException(
-        'The activity title is invalid.',
-      );
+      throw const ActivityDataException('The activity title is invalid.');
     }
 
     if (description.trim().isEmpty || description.length > 2000) {
-      throw const ActivityDataException(
-        'The activity description is invalid.',
-      );
+      throw const ActivityDataException('The activity description is invalid.');
     }
 
     if (destinationId != 'atlanta' || !categories.contains(category)) {
@@ -137,13 +128,10 @@ class DiscoveryActivity {
         latitude > 90 ||
         longitude < -180 ||
         longitude > 180) {
-      throw const ActivityDataException(
-        'The activity location is invalid.',
-      );
+      throw const ActivityDataException('The activity location is invalid.');
     }
 
-    if (estimatedCostCents < 0 ||
-        estimatedCostCents > 9007199254740991) {
+    if (estimatedCostCents < 0 || estimatedCostCents > 9007199254740991) {
       throw const ActivityDataException(
         'The estimated activity cost is invalid.',
       );
@@ -182,8 +170,7 @@ class DiscoveryActivity {
     return destinationId == destination &&
         available &&
         (selectedCategory == null || category == selectedCategory) &&
-        (maximumCostCents == null ||
-            estimatedCostCents <= maximumCostCents) &&
+        (maximumCostCents == null || estimatedCostCents <= maximumCostCents) &&
         (!requiresStepFree || stepFree == true);
   }
 }

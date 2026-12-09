@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 class PlanningWeatherPanel extends StatelessWidget {
-  const PlanningWeatherPanel({
-    super.key,
-    required this.provenance,
-  });
+  const PlanningWeatherPanel({super.key, required this.provenance});
 
   final Map<String, dynamic> provenance;
 
@@ -34,11 +31,8 @@ class PlanningWeatherPanel extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text('Source: ${weather['source'] ?? 'Unknown'}'),
-            Text(
-              'Status when generated: ${weather['status'] ?? 'unknown'}',
-            ),
-            if (checkedAt is String)
-              Text('Forecast checked: $checkedAt'),
+            Text('Status when generated: ${weather['status'] ?? 'unknown'}'),
+            if (checkedAt is String) Text('Forecast checked: $checkedAt'),
             if (weather['fromCache'] == true)
               const Text('The comparison used a cached forecast.'),
             const SizedBox(height: 12),
@@ -48,10 +42,10 @@ class PlanningWeatherPanel extends StatelessWidget {
                   builder: (context) {
                     final day = _map(value);
                     final status = day['status'];
-                    final probability =
-                        day['precipitationProbabilityPercent'];
+                    final probability = day['precipitationProbabilityPercent'];
 
-                    final validProbability = probability is num &&
+                    final validProbability =
+                        probability is num &&
                         probability.isFinite &&
                         probability >= 0 &&
                         probability <= 100;
@@ -66,9 +60,7 @@ class PlanningWeatherPanel extends StatelessWidget {
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        '${day['date'] ?? 'Unknown date'}: $label',
-                      ),
+                      child: Text('${day['date'] ?? 'Unknown date'}: $label'),
                     );
                   },
                 )
@@ -101,10 +93,7 @@ class PlanningWeatherPanel extends StatelessWidget {
 }
 
 class PlanningWeatherMetrics extends StatelessWidget {
-  const PlanningWeatherMetrics({
-    super.key,
-    required this.metrics,
-  });
+  const PlanningWeatherMetrics({super.key, required this.metrics});
 
   final Map<String, dynamic> metrics;
 
@@ -122,9 +111,7 @@ class PlanningWeatherMetrics extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Score before weather: ${_score(metrics['baseObjective'])}',
-        ),
+        Text('Score before weather: ${_score(metrics['baseObjective'])}'),
         Text(
           'Weather penalty subtracted: '
           '${_score(metrics['weatherPenalty'])}',

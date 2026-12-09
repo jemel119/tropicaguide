@@ -45,8 +45,9 @@ Future<void> main() async {
         packing: FirestorePackingRepository(firestore),
         checklists: FirestoreChecklistRepository(firestore),
         recommendations: FirestoreRecommendationRepository(firestore),
-        recommendationApplications:
-            FirestoreRecommendationApplyRepository(firestore),
+        recommendationApplications: FirestoreRecommendationApplyRepository(
+          firestore,
+        ),
       ),
     );
   } catch (_) {
@@ -84,9 +85,7 @@ class TropicaGuideApp extends StatelessWidget {
       title: 'TropicaGuide',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF24594B),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF24594B)),
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
         ),
@@ -326,9 +325,7 @@ class _SignedInHomeState extends State<SignedInHome> {
           TripsScreen(
             uid: widget.user.uid,
             trips: widget.trips,
-            onOpenTrip: widget.itineraries == null
-                ? null
-                : _openTrip,
+            onOpenTrip: widget.itineraries == null ? null : _openTrip,
           ),
           AccountScreen(
             auth: widget.auth,
@@ -336,10 +333,7 @@ class _SignedInHomeState extends State<SignedInHome> {
             user: widget.user,
           ),
           if (collaboration != null)
-            InvitationsScreen(
-              uid: widget.user.uid,
-              repository: collaboration,
-            ),
+            InvitationsScreen(uid: widget.user.uid, repository: collaboration),
         ],
       ),
       bottomNavigationBar: NavigationBar(

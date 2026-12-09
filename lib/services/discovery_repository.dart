@@ -75,9 +75,7 @@ class FirestoreDiscoveryRepository implements DiscoveryRepository {
         });
   }
 
-  DiscoveryFeed _readFeed(
-    QuerySnapshot<Map<String, dynamic>> snapshot,
-  ) {
+  DiscoveryFeed _readFeed(QuerySnapshot<Map<String, dynamic>> snapshot) {
     if (snapshot.docs.length > maximumActivities) {
       throw const DiscoveryFailure(
         'The Atlanta catalog exceeds the 12-activity pilot limit. '
@@ -100,9 +98,7 @@ class FirestoreDiscoveryRepository implements DiscoveryRepository {
       data['verifiedAt'] = verifiedAt.toDate();
 
       try {
-        activities.add(
-          DiscoveryActivity.fromMap(document.id, data),
-        );
+        activities.add(DiscoveryActivity.fromMap(document.id, data));
       } on ActivityDataException {
         invalidRecordCount += 1;
       }
@@ -113,9 +109,7 @@ class FirestoreDiscoveryRepository implements DiscoveryRepository {
         second.title.toLowerCase(),
       );
 
-      return titleOrder != 0
-          ? titleOrder
-          : first.id.compareTo(second.id);
+      return titleOrder != 0 ? titleOrder : first.id.compareTo(second.id);
     });
 
     return DiscoveryFeed(

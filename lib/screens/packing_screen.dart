@@ -87,8 +87,7 @@ class _PackingScreenState extends State<PackingScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _recoveryError =
-              'Earlier packing requests could not be checked.';
+          _recoveryError = 'Earlier packing requests could not be checked.';
         });
       }
     } finally {
@@ -107,11 +106,7 @@ class _PackingScreenState extends State<PackingScreen> {
     await _recover();
   }
 
-  bool _canChange(
-    TripItinerary trip,
-    PackingFeed packing,
-    MemberFeed members,
-  ) {
+  bool _canChange(TripItinerary trip, PackingFeed packing, MemberFeed members) {
     return trip.canEdit &&
         !packing.fromCache &&
         !members.fromCache &&
@@ -181,11 +176,7 @@ class _PackingScreenState extends State<PackingScreen> {
     }
   }
 
-  void _start(
-    String action,
-    Map<String, dynamic> payload, {
-    int? revision,
-  }) {
+  void _start(String action, Map<String, dynamic> payload, {int? revision}) {
     if (!_ready || _checking || _busy || _editing || _pending != null) {
       return;
     }
@@ -226,19 +217,12 @@ class _PackingScreenState extends State<PackingScreen> {
     }
 
     if (item == null) {
-      _start('add', {
-        'label': result.$1,
-        'quantity': result.$2,
-      });
+      _start('add', {'label': result.$1, 'quantity': result.$2});
     } else {
-      _start(
-        'setQuantity',
-        {
-          'itemId': item.id,
-          'quantity': result.$2,
-        },
-        revision: item.revision,
-      );
+      _start('setQuantity', {
+        'itemId': item.id,
+        'quantity': result.$2,
+      }, revision: item.revision);
     }
   }
 
@@ -279,18 +263,10 @@ class _PackingScreenState extends State<PackingScreen> {
       return;
     }
 
-    _start(
-      'remove',
-      {'itemId': item.id},
-      revision: item.revision,
-    );
+    _start('remove', {'itemId': item.id}, revision: item.revision);
   }
 
-  Widget _itemCard(
-    PackingItem item,
-    List<TripMember> accepted,
-    bool enabled,
-  ) {
+  Widget _itemCard(PackingItem item, List<TripMember> accepted, bool enabled) {
     final assignedMemberExists = accepted.any(
       (member) => member.uid == item.assignedTo,
     );
@@ -309,23 +285,17 @@ class _PackingScreenState extends State<PackingScreen> {
               onChanged: enabled
                   ? (value) {
                       if (value != null) {
-                        _start(
-                          'setPacked',
-                          {
-                            'itemId': item.id,
-                            'packed': value,
-                          },
-                          revision: item.revision,
-                        );
+                        _start('setPacked', {
+                          'itemId': item.id,
+                          'packed': value,
+                        }, revision: item.revision);
                       }
                     }
                   : null,
             ),
             const SizedBox(height: 8),
             InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Assigned member',
-              ),
+              decoration: const InputDecoration(labelText: 'Assigned member'),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: item.assignedTo,
@@ -345,8 +315,7 @@ class _PackingScreenState extends State<PackingScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    if (item.assignedTo != null &&
-                        !assignedMemberExists)
+                    if (item.assignedTo != null && !assignedMemberExists)
                       DropdownMenuItem(
                         value: item.assignedTo,
                         enabled: false,
@@ -355,14 +324,10 @@ class _PackingScreenState extends State<PackingScreen> {
                   ],
                   onChanged: enabled
                       ? (value) {
-                          _start(
-                            'assign',
-                            {
-                              'itemId': item.id,
-                              'assignedTo': value,
-                            },
-                            revision: item.revision,
-                          );
+                          _start('assign', {
+                            'itemId': item.id,
+                            'assignedTo': value,
+                          }, revision: item.revision);
                         }
                       : null,
                 ),
@@ -388,11 +353,7 @@ class _PackingScreenState extends State<PackingScreen> {
     );
   }
 
-  Widget _list(
-    TripItinerary trip,
-    PackingFeed packing,
-    MemberFeed members,
-  ) {
+  Widget _list(TripItinerary trip, PackingFeed packing, MemberFeed members) {
     final enabled = _canChange(trip, packing, members);
     final accepted = members.members
         .where((member) => member.invitationStatus == 'accepted')
@@ -401,10 +362,7 @@ class _PackingScreenState extends State<PackingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          trip.title,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text(trip.title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         Semantics(
           liveRegion: true,
@@ -425,8 +383,7 @@ class _PackingScreenState extends State<PackingScreen> {
             'Showing saved information. Connect before making changes.',
           ),
         ],
-        if (!trip.canEdit)
-          const Text('You have view-only access.'),
+        if (!trip.canEdit) const Text('You have view-only access.'),
         if (trip.canEdit) ...[
           const SizedBox(height: 16),
           FilledButton.icon(
@@ -443,8 +400,7 @@ class _PackingScreenState extends State<PackingScreen> {
         if (packing.items.isEmpty)
           const Text('No packing items yet.')
         else
-          for (final item in packing.items)
-            _itemCard(item, accepted, enabled),
+          for (final item in packing.items) _itemCard(item, accepted, enabled),
       ],
     );
   }
@@ -475,8 +431,7 @@ class _PackingScreenState extends State<PackingScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && mounted) {
           setState(() {
-            _message =
-                'Confirm the pending packing request before leaving.';
+            _message = 'Confirm the pending packing request before leaving.';
           });
         }
       },
@@ -497,10 +452,7 @@ class _PackingScreenState extends State<PackingScreen> {
             ],
             if (_recoveryError != null) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_recoveryError!),
-              ),
+              Semantics(liveRegion: true, child: Text(_recoveryError!)),
             ],
             if (_pending != null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
@@ -509,10 +461,7 @@ class _PackingScreenState extends State<PackingScreen> {
                 child: const Text('Retry same request'),
               ),
             ],
-            if (!_ready &&
-                _pending == null &&
-                !_checking &&
-                !_busy) ...[
+            if (!_ready && _pending == null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _recover,
@@ -592,9 +541,7 @@ class _PackingItemDialogState extends State<_PackingItemDialog> {
   void initState() {
     super.initState();
     _label = TextEditingController(text: widget.item?.label ?? '');
-    _quantity = TextEditingController(
-      text: '${widget.item?.quantity ?? 1}',
-    );
+    _quantity = TextEditingController(text: '${widget.item?.quantity ?? 1}');
   }
 
   @override
@@ -609,20 +556,16 @@ class _PackingItemDialogState extends State<_PackingItemDialog> {
       return;
     }
 
-    Navigator.of(context).pop<(String, int)>(
-      (
-        _label.text.trim(),
-        int.parse(_quantity.text.trim()),
-      ),
-    );
+    Navigator.of(context).pop<(String, int)>((
+      _label.text.trim(),
+      int.parse(_quantity.text.trim()),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(
-        widget.item == null ? 'Add packing item' : 'Change quantity',
-      ),
+      title: Text(widget.item == null ? 'Add packing item' : 'Change quantity'),
       content: SingleChildScrollView(
         child: Form(
           key: _form,
@@ -632,9 +575,7 @@ class _PackingItemDialogState extends State<_PackingItemDialog> {
               TextFormField(
                 controller: _label,
                 readOnly: widget.item != null,
-                decoration: const InputDecoration(
-                  labelText: 'Item name',
-                ),
+                decoration: const InputDecoration(labelText: 'Item name'),
                 validator: (value) {
                   final label = value?.trim() ?? '';
 
@@ -647,9 +588,7 @@ class _PackingItemDialogState extends State<_PackingItemDialog> {
               TextFormField(
                 controller: _quantity,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Quantity',
-                ),
+                decoration: const InputDecoration(labelText: 'Quantity'),
                 validator: (value) {
                   final input = value?.trim() ?? '';
                   final quantity = int.tryParse(input);
@@ -671,10 +610,7 @@ class _PackingItemDialogState extends State<_PackingItemDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: _continue,
-          child: const Text('Continue'),
-        ),
+        FilledButton(onPressed: _continue, child: const Text('Continue')),
       ],
     );
   }

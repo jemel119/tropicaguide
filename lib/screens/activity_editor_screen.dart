@@ -24,8 +24,7 @@ class ActivityEditorScreen extends StatefulWidget {
   final DiscoveryRepository? discovery;
 
   @override
-  State<ActivityEditorScreen> createState() =>
-      _ActivityEditorScreenState();
+  State<ActivityEditorScreen> createState() => _ActivityEditorScreenState();
 }
 
 class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
@@ -51,15 +50,11 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
     _date = TextEditingController(
       text: existing?.date ?? widget.itinerary.startDate,
     );
-    _time = TextEditingController(
-      text: existing?.startLabel ?? '09:00',
-    );
+    _time = TextEditingController(text: existing?.startLabel ?? '09:00');
     _duration = TextEditingController(
       text: '${existing?.durationMinutes ?? 60}',
     );
-    _cost = TextEditingController(
-      text: _money(existing?.costCents ?? 0),
-    );
+    _cost = TextEditingController(text: _money(existing?.costCents ?? 0));
   }
 
   @override
@@ -108,15 +103,12 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
           widget.discovery ??
           FirestoreDiscoveryRepository(FirebaseFirestore.instance);
 
-      final activity = await Navigator.of(context)
-          .push<DiscoveryActivity>(
-            MaterialPageRoute(
-              builder: (context) => DiscoveryScreen(
-                repository: repository,
-                selectActivity: true,
-              ),
-            ),
-          );
+      final activity = await Navigator.of(context).push<DiscoveryActivity>(
+        MaterialPageRoute(
+          builder: (context) =>
+              DiscoveryScreen(repository: repository, selectActivity: true),
+        ),
+      );
 
       if (!mounted || activity == null) {
         return;
@@ -132,8 +124,7 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _message =
-              'Activity discovery could not be opened. Please retry.';
+          _message = 'Activity discovery could not be opened. Please retry.';
         });
       }
     } finally {
@@ -165,8 +156,7 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
 
     final stop = ItineraryStop(
       id: existing?.id ?? widget.activityId,
-      activityId:
-          existing?.activityId ?? selected?.id ?? widget.activityId,
+      activityId: existing?.activityId ?? selected?.id ?? widget.activityId,
       title: _title.text.trim(),
       date: _date.text.trim(),
       startMinute: _parseTime(_time.text)!,
@@ -205,9 +195,7 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
     final selected = _selectedActivity;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(editing ? 'Edit activity' : 'Add activity'),
-      ),
+      appBar: AppBar(title: Text(editing ? 'Edit activity' : 'Add activity')),
       body: Form(
         key: _form,
         child: ListView(
@@ -245,9 +233,7 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
             TextFormField(
               controller: _title,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Activity title',
-              ),
+              decoration: const InputDecoration(labelText: 'Activity title'),
               validator: (value) {
                 final title = value?.trim() ?? '';
 
@@ -348,10 +334,7 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
             ),
             if (_message != null) ...[
               const SizedBox(height: 16),
-              Semantics(
-                liveRegion: true,
-                child: Text(_message!),
-              ),
+              Semantics(liveRegion: true, child: Text(_message!)),
             ],
             const SizedBox(height: 24),
             FilledButton(

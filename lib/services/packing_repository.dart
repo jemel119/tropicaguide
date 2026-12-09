@@ -22,10 +22,7 @@ class PackingItem {
   final String? assignedTo;
   final int revision;
 
-  factory PackingItem.fromMap(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory PackingItem.fromMap(String id, Map<String, dynamic> data) {
     final label = data['label'];
     final quantity = data['quantity'];
     final packed = data['packed'];
@@ -42,8 +39,7 @@ class PackingItem {
         packed is! bool ||
         (assignedTo != null &&
             (assignedTo is! String ||
-                !RegExp(r'^[A-Za-z0-9_-]{1,128}$')
-                    .hasMatch(assignedTo))) ||
+                !RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(assignedTo))) ||
         revision is! int ||
         revision < 1 ||
         revision > 9007199254740991) {
@@ -65,10 +61,7 @@ class PackingItem {
 }
 
 class PackingFeed {
-  const PackingFeed({
-    required this.items,
-    required this.fromCache,
-  });
+  const PackingFeed({required this.items, required this.fromCache});
 
   final List<PackingItem> items;
   final bool fromCache;
@@ -121,8 +114,13 @@ class PackingCommand {
         tripId is! String ||
         !_validId(tripId) ||
         action is! String ||
-        !['add', 'setPacked', 'setQuantity', 'assign', 'remove']
-            .contains(action) ||
+        ![
+          'add',
+          'setPacked',
+          'setQuantity',
+          'assign',
+          'remove',
+        ].contains(action) ||
         payload is! Map<String, dynamic>) {
       throw const TripFailure(
         'An earlier packing request contains invalid information.',
@@ -210,10 +208,7 @@ class FirestorePackingRepository implements PackingRepository {
 
           final items = snapshot.docs
               .map(
-                (document) => PackingItem.fromMap(
-                  document.id,
-                  document.data(),
-                ),
+                (document) => PackingItem.fromMap(document.id, document.data()),
               )
               .toList();
 
@@ -222,9 +217,7 @@ class FirestorePackingRepository implements PackingRepository {
               second.label.toLowerCase(),
             );
 
-            return labelOrder != 0
-                ? labelOrder
-                : first.id.compareTo(second.id);
+            return labelOrder != 0 ? labelOrder : first.id.compareTo(second.id);
           });
 
           return PackingFeed(
@@ -236,10 +229,7 @@ class FirestorePackingRepository implements PackingRepository {
   }
 
   @override
-  Future<PackingCommand?> loadPending(
-    String uid,
-    String tripId,
-  ) async {
+  Future<PackingCommand?> loadPending(String uid, String tripId) async {
     try {
       final snapshot = await _requests(uid)
           .where('tripId', isEqualTo: tripId)
@@ -248,8 +238,7 @@ class FirestorePackingRepository implements PackingRepository {
           .limit(1)
           .get(const GetOptions(source: Source.server));
 
-      if (snapshot.metadata.isFromCache ||
-          snapshot.metadata.hasPendingWrites) {
+      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
         throw const TripFailure(
           'Earlier packing requests could not be confirmed. '
           'Connect and retry.',
@@ -262,11 +251,7 @@ class FirestorePackingRepository implements PackingRepository {
 
       final document = snapshot.docs.single;
 
-      return PackingCommand.fromRequest(
-        document.id,
-        uid,
-        document.data(),
-      );
+      return PackingCommand.fromRequest(document.id, uid, document.data());
     } on TripFailure {
       rethrow;
     } on FirebaseException catch (error) {
@@ -279,10 +264,7 @@ class FirestorePackingRepository implements PackingRepository {
   }
 
   @override
-  Future<PackingResult> submit(
-    String uid,
-    PackingCommand command,
-  ) async {
+  Future<PackingResult> submit(String uid, PackingCommand command) async {
     final requestRef = _requests(uid).doc(command.id);
     final expected = command.toRequest(uid);
 
@@ -295,8 +277,7 @@ class FirestorePackingRepository implements PackingRepository {
           if (existing == null ||
               expected.entries.any(
                 (entry) =>
-                    _canonical(existing[entry.key]) !=
-                    _canonical(entry.value),
+                    _canonical(existing[entry.key]) != _canonical(entry.value),
               )) {
             throw const TripFailure(
               'This request ID belongs to a different packing change.',
@@ -352,8 +333,7 @@ class FirestorePackingRepository implements PackingRepository {
           revision < 1 ||
           revision > 9007199254740991 ||
           (duplicate && command.action != 'add') ||
-          (expectedRevision != null &&
-              revision <= expectedRevision)) {
+          (expectedRevision != null && revision <= expectedRevision)) {
         throw const TripFailure(
           'The packing result could not be confirmed. '
           'Retry the same request.',
@@ -387,9 +367,7 @@ class FirestorePackingRepository implements PackingRepository {
       if (input is Map) {
         final keys = input.keys.cast<String>().toList()..sort();
 
-        return {
-          for (final key in keys) key: normalize(input[key]),
-        };
+        return {for (final key in keys) key: normalize(input[key])};
       }
 
       if (input is List) {
@@ -411,9 +389,7 @@ class FirestorePackingRepository implements PackingRepository {
       throw _failure(error);
     }
 
-    throw const TripFailure(
-      'The packing list could not be loaded.',
-    );
+    throw const TripFailure('The packing list could not be loaded.');
   }
 
   static TripFailure _failure(FirebaseException error) {
@@ -426,13 +402,9 @@ class FirestorePackingRepository implements PackingRepository {
         );
       case 'unavailable':
       case 'deadline-exceeded':
-        return const TripFailure(
-          'Connect to the internet and retry.',
-        );
+        return const TripFailure('Connect to the internet and retry.');
       case 'aborted':
-        return const TripFailure(
-          'The packing list is changing. Please retry.',
-        );
+        return const TripFailure('The packing list is changing. Please retry.');
       case 'failed-precondition':
         return const TripFailure(
           'The packing service is not ready. '

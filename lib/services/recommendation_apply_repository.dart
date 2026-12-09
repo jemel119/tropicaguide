@@ -96,15 +96,9 @@ class RecommendationApplyCommand {
 abstract class RecommendationApplyRepository {
   String newRequestId(String uid);
 
-  Future<RecommendationApplyCommand?> loadPending(
-    String uid,
-    String tripId,
-  );
+  Future<RecommendationApplyCommand?> loadPending(String uid, String tripId);
 
-  Future<int> submit(
-    String uid,
-    RecommendationApplyCommand command,
-  );
+  Future<int> submit(String uid, RecommendationApplyCommand command);
 }
 
 class FirestoreRecommendationApplyRepository
@@ -136,8 +130,7 @@ class FirestoreRecommendationApplyRepository
           .limit(1)
           .get(const GetOptions(source: Source.server));
 
-      if (snapshot.metadata.isFromCache ||
-          snapshot.metadata.hasPendingWrites) {
+      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
         throw const TripFailure(
           'Earlier plan applications could not be confirmed.',
         );
@@ -200,10 +193,7 @@ class FirestoreRecommendationApplyRepository
   }
 
   @override
-  Future<int> submit(
-    String uid,
-    RecommendationApplyCommand command,
-  ) async {
+  Future<int> submit(String uid, RecommendationApplyCommand command) async {
     final requestRef = _requests(uid).doc(command.id);
     final expected = command.toRequest(uid);
 
@@ -251,9 +241,7 @@ class FirestoreRecommendationApplyRepository
         final error = result['error'];
 
         throw TripFailure(
-          error is String
-              ? error
-              : 'The selected plan could not be applied.',
+          error is String ? error : 'The selected plan could not be applied.',
           terminal: true,
         );
       }
@@ -297,13 +285,9 @@ class FirestoreRecommendationApplyRepository
         );
       case 'unavailable':
       case 'deadline-exceeded':
-        return const TripFailure(
-          'Connect to the internet and retry.',
-        );
+        return const TripFailure('Connect to the internet and retry.');
       case 'aborted':
-        return const TripFailure(
-          'The trip is changing. Please retry.',
-        );
+        return const TripFailure('The trip is changing. Please retry.');
       case 'failed-precondition':
         return const TripFailure(
           'Plan application is not ready. '

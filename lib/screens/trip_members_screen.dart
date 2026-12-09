@@ -19,8 +19,7 @@ class TripMembersScreen extends StatefulWidget {
   final ItineraryRepository itineraries;
 
   @override
-  State<TripMembersScreen> createState() =>
-      _TripMembersScreenState();
+  State<TripMembersScreen> createState() => _TripMembersScreenState();
 }
 
 class _TripMembersScreenState extends State<TripMembersScreen> {
@@ -184,8 +183,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
   }
 
   void _invite(TripItinerary trip, MemberFeed members) {
-    if (!_canManage(trip, members) ||
-        !_inviteForm.currentState!.validate()) {
+    if (!_canManage(trip, members) || !_inviteForm.currentState!.validate()) {
       return;
     }
 
@@ -197,10 +195,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
         tripId: widget.tripId,
         expectedRevision: trip.revision,
         action: 'invite',
-        payload: {
-          'targetUid': _targetUid.text.trim(),
-          'role': _inviteRole,
-        },
+        payload: {'targetUid': _targetUid.text.trim(), 'role': _inviteRole},
       ),
     );
   }
@@ -226,9 +221,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
       confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(
-            removing ? 'Remove access?' : 'Change member role?',
-          ),
+          title: Text(removing ? 'Remove access?' : 'Change member role?'),
           content: Text(
             removing
                 ? 'Remove this membership or pending invitation?\n\n'
@@ -253,9 +246,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
       }
     }
 
-    if (!mounted ||
-        confirmed != true ||
-        !_canManage(trip, members)) {
+    if (!mounted || confirmed != true || !_canManage(trip, members)) {
       return;
     }
 
@@ -265,10 +256,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
         tripId: widget.tripId,
         expectedRevision: trip.revision,
         action: removing ? 'remove' : 'setRole',
-        payload: {
-          'targetUid': member.uid,
-          if (!removing) 'role': role,
-        },
+        payload: {'targetUid': member.uid, if (!removing) 'role': role},
       ),
     );
   }
@@ -279,7 +267,8 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
     TripMember member,
   ) {
     final pending = member.invitationStatus == 'pending';
-    final expired = pending &&
+    final expired =
+        pending &&
         member.expiresAt != null &&
         !member.expiresAt!.isAfter(DateTime.now().toUtc());
 
@@ -295,15 +284,13 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
               '${member.role} · '
               '${pending ? 'Invitation pending' : 'Accepted'}',
             ),
-            if (member.uid == widget.uid)
-              const Text('Your account'),
+            if (member.uid == widget.uid) const Text('Your account'),
             if (expired)
               const Text(
                 'Invitation expired. The owner can remove it '
                 'and send a new invitation.',
               ),
-            if (trip.role == 'owner' &&
-                member.role != 'owner') ...[
+            if (trip.role == 'owner' && member.role != 'owner') ...[
               const SizedBox(height: 12),
               Wrap(
                 spacing: 12,
@@ -312,27 +299,16 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
                   if (!pending)
                     OutlinedButton(
                       onPressed: _canManage(trip, members)
-                          ? () => _memberAction(
-                              trip,
-                              members,
-                              member,
-                              'setRole',
-                            )
+                          ? () =>
+                                _memberAction(trip, members, member, 'setRole')
                           : null,
                       child: Text(
-                        member.role == 'editor'
-                            ? 'Make viewer'
-                            : 'Make editor',
+                        member.role == 'editor' ? 'Make viewer' : 'Make editor',
                       ),
                     ),
                   TextButton(
                     onPressed: _canManage(trip, members)
-                        ? () => _memberAction(
-                            trip,
-                            members,
-                            member,
-                            'remove',
-                          )
+                        ? () => _memberAction(trip, members, member, 'remove')
                         : null,
                     child: Text(
                       pending ? 'Remove invitation' : 'Remove member',
@@ -353,17 +329,12 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          trip.title,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text(trip.title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         Text('${members.members.length} of 4 membership slots used'),
         const Text('Pending invitations also use a slot.'),
         if (members.fromCache)
-          const Text(
-            'Showing saved members. Connect before managing access.',
-          ),
+          const Text('Showing saved members. Connect before managing access.'),
         if (trip.role == 'owner') ...[
           const SizedBox(height: 24),
           Form(
@@ -383,8 +354,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
                   validator: (value) {
                     final uid = value?.trim() ?? '';
 
-                    if (!RegExp(r'^[A-Za-z0-9_-]{1,128}$')
-                        .hasMatch(uid)) {
+                    if (!RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(uid)) {
                       return 'Enter a valid account ID.';
                     }
 
@@ -392,9 +362,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
                       return 'You are already the trip owner.';
                     }
 
-                    if (members.members.any(
-                      (member) => member.uid == uid,
-                    )) {
+                    if (members.members.any((member) => member.uid == uid)) {
                       return 'This account already has a membership '
                           'or invitation.';
                     }
@@ -409,14 +377,8 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
                     labelText: 'Invitation role',
                   ),
                   items: const [
-                    DropdownMenuItem(
-                      value: 'viewer',
-                      child: Text('Viewer'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'editor',
-                      child: Text('Editor'),
-                    ),
+                    DropdownMenuItem(value: 'viewer', child: Text('Viewer')),
+                    DropdownMenuItem(value: 'editor', child: Text('Editor')),
                   ],
                   onChanged: canManage
                       ? (value) {
@@ -457,10 +419,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
               : 'Member information could not be loaded.',
         ),
         OutlinedButton(
-          onPressed: _busy ||
-                  _checking ||
-                  _confirming ||
-                  _pending != null
+          onPressed: _busy || _checking || _confirming || _pending != null
               ? null
               : _reload,
           child: const Text('Reload members'),
@@ -498,10 +457,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
             ],
             if (_recoveryError != null) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_recoveryError!),
-              ),
+              Semantics(liveRegion: true, child: Text(_recoveryError!)),
             ],
             if (_pending != null && !_busy && !_checking) ...[
               const SizedBox(height: 12),
@@ -510,10 +466,7 @@ class _TripMembersScreenState extends State<TripMembersScreen> {
                 child: const Text('Retry same request'),
               ),
             ],
-            if (!_ready &&
-                _pending == null &&
-                !_busy &&
-                !_checking) ...[
+            if (!_ready && _pending == null && !_busy && !_checking) ...[
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _recover,

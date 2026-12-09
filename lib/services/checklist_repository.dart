@@ -20,10 +20,7 @@ class ChecklistItem {
   final String? assignedTo;
   final int revision;
 
-  factory ChecklistItem.fromMap(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory ChecklistItem.fromMap(String id, Map<String, dynamic> data) {
     final label = data['label'];
     final done = data['done'];
     final assignedTo = data['assignedTo'];
@@ -36,8 +33,7 @@ class ChecklistItem {
         done is! bool ||
         (assignedTo != null &&
             (assignedTo is! String ||
-                !RegExp(r'^[A-Za-z0-9_-]{1,128}$')
-                    .hasMatch(assignedTo))) ||
+                !RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(assignedTo))) ||
         revision is! int ||
         revision < 1 ||
         revision > 9007199254740991) {
@@ -251,9 +247,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
       // Every server-side checklist change increments the state revision.
       // Matching revisions around these reads establish a consistent view.
       for (var attempt = 0; attempt < 3; attempt++) {
-        final before = _readState(
-          (await stateRef.get(server)).data(),
-        );
+        final before = _readState((await stateRef.get(server)).data());
 
         final snapshot = await tripRef
             .collection('checklistItems')
@@ -270,16 +264,15 @@ class FirestoreChecklistRepository implements ChecklistRepository {
         Map<String, dynamic>? reset;
 
         if (before.$2 != null) {
-          reset = (await tripRef
-                  .collection('checklistResets')
-                  .doc(before.$2!)
-                  .get(server))
-              .data();
+          reset =
+              (await tripRef
+                      .collection('checklistResets')
+                      .doc(before.$2!)
+                      .get(server))
+                  .data();
         }
 
-        final after = _readState(
-          (await stateRef.get(server)).data(),
-        );
+        final after = _readState((await stateRef.get(server)).data());
 
         if (before != after) {
           continue;
@@ -287,10 +280,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
 
         final items = snapshot.docs
             .map(
-              (document) => ChecklistItem.fromMap(
-                document.id,
-                document.data(),
-              ),
+              (document) => ChecklistItem.fromMap(document.id, document.data()),
             )
             .toList();
 
@@ -306,12 +296,11 @@ class FirestoreChecklistRepository implements ChecklistRepository {
             second.label.toLowerCase(),
           );
 
-          return labelOrder != 0
-              ? labelOrder
-              : first.id.compareTo(second.id);
+          return labelOrder != 0 ? labelOrder : first.id.compareTo(second.id);
         });
 
-        final canRestore = reset != null &&
+        final canRestore =
+            reset != null &&
             reset['restored'] == false &&
             reset['resetRevision'] == after.$1;
 
@@ -322,9 +311,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
         );
       }
 
-      throw const TripFailure(
-        'The checklist is changing. Please reload it.',
-      );
+      throw const TripFailure('The checklist is changing. Please reload it.');
     } on TripFailure {
       rethrow;
     } on FirebaseException catch (error) {
@@ -337,10 +324,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
   }
 
   @override
-  Future<ChecklistCommand?> loadPending(
-    String uid,
-    String tripId,
-  ) async {
+  Future<ChecklistCommand?> loadPending(String uid, String tripId) async {
     try {
       final snapshot = await _requests(uid)
           .where('tripId', isEqualTo: tripId)
@@ -349,8 +333,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
           .limit(1)
           .get(const GetOptions(source: Source.server));
 
-      if (snapshot.metadata.isFromCache ||
-          snapshot.metadata.hasPendingWrites) {
+      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
         throw const TripFailure(
           'Earlier checklist requests could not be confirmed.',
         );
@@ -362,11 +345,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
 
       final document = snapshot.docs.single;
 
-      return ChecklistCommand.fromRequest(
-        document.id,
-        uid,
-        document.data(),
-      );
+      return ChecklistCommand.fromRequest(document.id, uid, document.data());
     } on TripFailure {
       rethrow;
     } on FirebaseException catch (error) {
@@ -379,10 +358,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
   }
 
   @override
-  Future<ChecklistResult> submit(
-    String uid,
-    ChecklistCommand command,
-  ) async {
+  Future<ChecklistResult> submit(String uid, ChecklistCommand command) async {
     final requestRef = _requests(uid).doc(command.id);
     final expected = command.toRequest(uid);
 
@@ -395,8 +371,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
           if (existing == null ||
               expected.entries.any(
                 (entry) =>
-                    _canonical(existing[entry.key]) !=
-                    _canonical(entry.value),
+                    _canonical(existing[entry.key]) != _canonical(entry.value),
               )) {
             throw const TripFailure(
               'This request ID belongs to a different checklist change.',
@@ -455,8 +430,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
               (resetId is! String ||
                   !RegExp(r'^[a-f0-9]{64}$').hasMatch(resetId))) ||
           (command.action == 'reset' && resetId == null) ||
-          (expectedRevision != null &&
-              revision <= expectedRevision) ||
+          (expectedRevision != null && revision <= expectedRevision) ||
           (['reset', 'restore'].contains(command.action) &&
               revision != expectedRevision! + 1)) {
         throw const TripFailure(
@@ -492,9 +466,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
       if (input is Map) {
         final keys = input.keys.cast<String>().toList()..sort();
 
-        return {
-          for (final key in keys) key: normalize(input[key]),
-        };
+        return {for (final key in keys) key: normalize(input[key])};
       }
 
       if (input is List) {
@@ -529,13 +501,9 @@ class FirestoreChecklistRepository implements ChecklistRepository {
         );
       case 'unavailable':
       case 'deadline-exceeded':
-        return const TripFailure(
-          'Connect to the internet and retry.',
-        );
+        return const TripFailure('Connect to the internet and retry.');
       case 'aborted':
-        return const TripFailure(
-          'The checklist is changing. Please retry.',
-        );
+        return const TripFailure('The checklist is changing. Please retry.');
       case 'failed-precondition':
         return const TripFailure(
           'The checklist service is not ready. '

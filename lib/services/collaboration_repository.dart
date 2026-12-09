@@ -24,10 +24,7 @@ class TripInvitation {
     return !expiresAt.isAfter(now.toUtc());
   }
 
-  factory TripInvitation.fromMap(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  factory TripInvitation.fromMap(String id, Map<String, dynamic> data) {
     final title = data['tripTitle'];
     final ownerId = data['ownerId'];
     final role = data['role'];
@@ -69,10 +66,7 @@ class TripMember {
   final String invitationStatus;
   final DateTime? expiresAt;
 
-  factory TripMember.fromMap(
-    String uid,
-    Map<String, dynamic> data,
-  ) {
+  factory TripMember.fromMap(String uid, Map<String, dynamic> data) {
     final role = data['role'];
     final status = data['invitationStatus'];
     final expiresAt = data['expiresAt'];
@@ -93,28 +87,20 @@ class TripMember {
       uid: uid,
       role: role,
       invitationStatus: status,
-      expiresAt: expiresAt is Timestamp
-          ? expiresAt.toDate().toUtc()
-          : null,
+      expiresAt: expiresAt is Timestamp ? expiresAt.toDate().toUtc() : null,
     );
   }
 }
 
 class InvitationFeed {
-  const InvitationFeed({
-    required this.invitations,
-    required this.fromCache,
-  });
+  const InvitationFeed({required this.invitations, required this.fromCache});
 
   final List<TripInvitation> invitations;
   final bool fromCache;
 }
 
 class MemberFeed {
-  const MemberFeed({
-    required this.members,
-    required this.fromCache,
-  });
+  const MemberFeed({required this.members, required this.fromCache});
 
   final List<TripMember> members;
   final bool fromCache;
@@ -165,8 +151,13 @@ class CollaborationCommand {
         tripId is! String ||
         !RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(tripId) ||
         action is! String ||
-        !['invite', 'accept', 'decline', 'setRole', 'remove']
-            .contains(action) ||
+        ![
+          'invite',
+          'accept',
+          'decline',
+          'setRole',
+          'remove',
+        ].contains(action) ||
         payload is! Map<String, dynamic>) {
       throw const TripFailure(
         'An earlier collaboration request contains invalid data.',
@@ -209,8 +200,7 @@ abstract class CollaborationRepository {
   Future<int> submit(String uid, CollaborationCommand command);
 }
 
-class FirestoreCollaborationRepository
-    implements CollaborationRepository {
+class FirestoreCollaborationRepository implements CollaborationRepository {
   FirestoreCollaborationRepository(this._firestore);
 
   final FirebaseFirestore _firestore;
@@ -239,10 +229,8 @@ class FirestoreCollaborationRepository
           (snapshot) => InvitationFeed(
             invitations: List.unmodifiable(
               snapshot.docs.map(
-                (document) => TripInvitation.fromMap(
-                  document.id,
-                  document.data(),
-                ),
+                (document) =>
+                    TripInvitation.fromMap(document.id, document.data()),
               ),
             ),
             fromCache: snapshot.metadata.isFromCache,
@@ -269,10 +257,7 @@ class FirestoreCollaborationRepository
 
           final members = snapshot.docs
               .map(
-                (document) => TripMember.fromMap(
-                  document.id,
-                  document.data(),
-                ),
+                (document) => TripMember.fromMap(document.id, document.data()),
               )
               .toList();
 
@@ -305,8 +290,7 @@ class FirestoreCollaborationRepository
           .limit(1)
           .get(const GetOptions(source: Source.server));
 
-      if (snapshot.metadata.isFromCache ||
-          snapshot.metadata.hasPendingWrites) {
+      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
         throw const TripFailure(
           'Earlier collaboration requests could not be confirmed. '
           'Connect and retry.',
@@ -336,10 +320,7 @@ class FirestoreCollaborationRepository
   }
 
   @override
-  Future<int> submit(
-    String uid,
-    CollaborationCommand command,
-  ) async {
+  Future<int> submit(String uid, CollaborationCommand command) async {
     final requestRef = _requests(uid).doc(command.id);
     final expected = command.toRequest(uid);
 
@@ -352,8 +333,7 @@ class FirestoreCollaborationRepository
           if (existing == null ||
               expected.entries.any(
                 (entry) =>
-                    _canonical(existing[entry.key]) !=
-                    _canonical(entry.value),
+                    _canonical(existing[entry.key]) != _canonical(entry.value),
               )) {
             throw const TripFailure(
               'This request ID belongs to a different change.',
@@ -392,9 +372,7 @@ class FirestoreCollaborationRepository
         final error = result['error'];
 
         throw TripFailure(
-          error is String
-              ? error
-              : 'The collaboration change was rejected.',
+          error is String ? error : 'The collaboration change was rejected.',
           terminal: true,
         );
       }
@@ -404,8 +382,7 @@ class FirestoreCollaborationRepository
 
       if (revision is! int ||
           revision < 1 ||
-          (expectedRevision != null &&
-              revision != expectedRevision + 1)) {
+          (expectedRevision != null && revision != expectedRevision + 1)) {
         throw const TripFailure(
           'The result could not be confirmed. Retry the same request.',
         );
@@ -433,9 +410,7 @@ class FirestoreCollaborationRepository
       if (input is Map) {
         final keys = input.keys.cast<String>().toList()..sort();
 
-        return {
-          for (final key in keys) key: normalize(input[key]),
-        };
+        return {for (final key in keys) key: normalize(input[key])};
       }
 
       if (input is List) {
@@ -457,9 +432,7 @@ class FirestoreCollaborationRepository
       throw _failure(error);
     }
 
-    throw const TripFailure(
-      'Collaboration information could not be loaded.',
-    );
+    throw const TripFailure('Collaboration information could not be loaded.');
   }
 
   static TripFailure _failure(FirebaseException error) {
@@ -472,13 +445,9 @@ class FirestoreCollaborationRepository
         );
       case 'unavailable':
       case 'deadline-exceeded':
-        return const TripFailure(
-          'Connect to the internet and retry.',
-        );
+        return const TripFailure('Connect to the internet and retry.');
       case 'aborted':
-        return const TripFailure(
-          'The trip is changing. Please retry.',
-        );
+        return const TripFailure('The trip is changing. Please retry.');
       case 'failed-precondition':
         return const TripFailure(
           'The collaboration service is not ready. '

@@ -78,10 +78,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     });
   }
 
-  Widget _activityCard(
-    DiscoveryActivity activity,
-    DateTime now,
-  ) {
+  Widget _activityCard(DiscoveryActivity activity, DateTime now) {
     final fresh = activity.isFreshAt(now);
     final futureVerification = activity.verifiedAt.isAfter(now.toUtc());
 
@@ -110,9 +107,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
               'Estimated cost: USD '
               '${_money(activity.estimatedCostCents)}',
             ),
-            Text(
-              'Suggested duration: ${activity.durationMinutes} minutes',
-            ),
+            Text('Suggested duration: ${activity.durationMinutes} minutes'),
             Text(accessibility),
             const SizedBox(height: 8),
             Text(
@@ -177,9 +172,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
 
     if (feed == null) {
       return const Center(
-        child: CircularProgressIndicator(
-          semanticsLabel: 'Loading activities',
-        ),
+        child: CircularProgressIndicator(semanticsLabel: 'Loading activities'),
       );
     }
 
@@ -237,8 +230,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                       'Try another category or budget.',
           )
         else
-          for (final activity in activities)
-            _activityCard(activity, now),
+          for (final activity in activities) _activityCard(activity, now),
       ],
     );
   }
@@ -262,19 +254,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           DropdownButtonFormField<String>(
             initialValue: _category,
             key: ValueKey(_category),
-            decoration: const InputDecoration(
-              labelText: 'Category',
-            ),
+            decoration: const InputDecoration(labelText: 'Category'),
             items: [
               const DropdownMenuItem<String>(
                 value: null,
                 child: Text('All categories'),
               ),
               for (final category in DiscoveryActivity.categories)
-                DropdownMenuItem(
-                  value: category,
-                  child: Text(category),
-                ),
+                DropdownMenuItem(value: category, child: Text(category)),
             ],
             onChanged: (value) {
               setState(() => _category = value);
@@ -315,9 +302,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           ),
           if (_maximumCostCents != null) ...[
             const SizedBox(height: 8),
-            Text(
-              'Applied maximum: USD ${_money(_maximumCostCents!)}',
-            ),
+            Text('Applied maximum: USD ${_money(_maximumCostCents!)}'),
           ],
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
