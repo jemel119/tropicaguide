@@ -3,6 +3,7 @@ const { getFirestore } = require("firebase-admin/firestore");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 
 const { processCreateTrip } = require("./trip_commands");
+const { processTripUpdateRequest } = require("./trip_update_commands");
 const { processItineraryRequest } = require("./itinerary_commands");
 const {
   processCollaborationRequest,
@@ -38,6 +39,24 @@ exports.createTrip = onDocumentCreated(
     }
 
     await processCreateTrip(
+      getFirestore(),
+      event.params.uid,
+      event.params.requestId,
+    );
+  },
+);
+
+exports.updateTrip = onDocumentCreated(
+  {
+    ...options,
+    document: "users/{uid}/tripUpdateRequests/{requestId}",
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    await processTripUpdateRequest(
       getFirestore(),
       event.params.uid,
       event.params.requestId,
