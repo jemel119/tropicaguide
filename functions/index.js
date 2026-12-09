@@ -9,6 +9,9 @@ const {
 } = require("./collaboration_commands");
 const { processPackingRequest } = require("./packing_commands");
 const { processChecklistRequest } = require("./checklist_commands");
+const {
+  processRecommendationRequest,
+} = require("./recommendation_commands");
 
 initializeApp();
 
@@ -104,6 +107,24 @@ exports.updateChecklist = onDocumentCreated(
     }
 
     await processChecklistRequest(
+      getFirestore(),
+      event.params.uid,
+      event.params.requestId,
+    );
+  },
+);
+
+exports.generateRecommendations = onDocumentCreated(
+  {
+    ...options,
+    document: "users/{uid}/recommendationRequests/{requestId}",
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    await processRecommendationRequest(
       getFirestore(),
       event.params.uid,
       event.params.requestId,
