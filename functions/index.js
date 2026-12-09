@@ -4,6 +4,7 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 
 const { processCreateTrip } = require("./trip_commands");
 const { processTripUpdateRequest } = require("./trip_update_commands");
+const { processTripDeleteRequest } = require("./trip_delete_commands");
 const { processItineraryRequest } = require("./itinerary_commands");
 const {
   processCollaborationRequest,
@@ -57,6 +58,27 @@ exports.updateTrip = onDocumentCreated(
     }
 
     await processTripUpdateRequest(
+      getFirestore(),
+      event.params.uid,
+      event.params.requestId,
+    );
+  },
+);
+
+exports.deleteTrip = onDocumentCreated(
+  {
+    ...options,
+    document: "users/{uid}/tripDeleteRequests/{requestId}",
+    concurrency: 1,
+    memory: "512MiB",
+    timeoutSeconds: 540,
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    await processTripDeleteRequest(
       getFirestore(),
       event.params.uid,
       event.params.requestId,
