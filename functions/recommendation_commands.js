@@ -367,4 +367,8 @@ async function processRecommendationRequest(db, uid, requestId) {
   });
 }
 
-module.exports = { processRecommendationRequest };
+module.exports = {
+  processRecommendationRequest,
+  readPlanningSource,
+  fingerprint,
+};
