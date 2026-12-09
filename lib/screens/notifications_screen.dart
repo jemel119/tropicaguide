@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../services/device_registration_repository.dart';
 import '../services/notification_inbox_repository.dart';
+import '../services/notification_session.dart';
 import '../services/push_service.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -14,6 +15,7 @@ class NotificationsScreen extends StatefulWidget {
     required this.push,
     required this.registrations,
     required this.onOpenTarget,
+    this.session,
   });
 
   final String uid;
@@ -21,6 +23,7 @@ class NotificationsScreen extends StatefulWidget {
   final PushService push;
   final DeviceRegistrationRepository registrations;
   final Future<void> Function(NotificationTarget target) onOpenTarget;
+  final NotificationSession? session;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -156,6 +159,13 @@ class _NotificationsScreenState extends State<NotificationsScreen>
   }
 
   Future<void> _registerCurrentDevice() async {
+    final session = widget.session;
+
+    if (session != null) {
+      await session.registerDevice();
+      return;
+    }
+
     final installationId = await widget.push.registerDevice();
 
     if (!mounted) {
@@ -216,13 +226,19 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         return;
       }
 
-      await _registerCurrentDevice();
+      final session = widget.session;
 
-      if (!mounted) {
-        return;
+      if (session != null) {
+        await session.setAtlantaUpdatesEnabled(true);
+      } else {
+        await _registerCurrentDevice();
+
+        if (!mounted) {
+          return;
+        }
+
+        await widget.push.setAtlantaUpdatesEnabled(true);
       }
-
-      await widget.push.setAtlantaUpdatesEnabled(true);
 
       if (mounted) {
         setState(() {
@@ -234,7 +250,13 @@ class _NotificationsScreenState extends State<NotificationsScreen>
 
   Future<void> _unsubscribeFromAtlantaUpdates() {
     return _runOperation(() async {
-      await widget.push.setAtlantaUpdatesEnabled(false);
+      final session = widget.session;
+
+      if (session != null) {
+        await session.setAtlantaUpdatesEnabled(false);
+      } else {
+        await widget.push.setAtlantaUpdatesEnabled(false);
+      }
 
       if (mounted) {
         setState(() {

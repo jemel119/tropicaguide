@@ -9,11 +9,13 @@ class AccountScreen extends StatefulWidget {
     required this.auth,
     required this.profiles,
     required this.user,
+    this.onSignOut,
   });
 
   final AuthService auth;
   final ProfileRepository profiles;
   final AuthUser user;
+  final Future<void> Function()? onSignOut;
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -158,7 +160,13 @@ class _AccountScreenState extends State<AccountScreen> {
     });
 
     try {
-      await widget.auth.signOut();
+      final action = widget.onSignOut;
+
+      if (action != null) {
+        await action();
+      } else {
+        await widget.auth.signOut();
+      }
     } on AuthFailure catch (error) {
       if (mounted) {
         setState(() => _error = error.message);
