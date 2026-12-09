@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +23,7 @@ import 'screens/trip_editor_screen.dart';
 import 'screens/trip_members_screen.dart';
 import 'screens/trips_screen.dart';
 import 'services/app_configuration.dart';
+import 'services/app_telemetry.dart';
 import 'services/auth_service.dart';
 import 'services/checklist_repository.dart';
 import 'services/collaboration_repository.dart';
@@ -47,6 +50,14 @@ Future<void> main() async {
     }
 
     final firestore = FirebaseFirestore.instance;
+
+    final telemetry = FirebaseAppTelemetry(
+      analytics: FirebaseAnalytics.instance,
+      crashlytics: FirebaseCrashlytics.instance,
+    );
+
+    await telemetry.initialize();
+
     final configuration = FirebaseAppConfiguration(
       FirebaseRemoteConfig.instance,
     );
@@ -68,6 +79,7 @@ Future<void> main() async {
         deletionRecovery: FirestoreTripDeletionRecoveryRepository(firestore),
         media: CloudStorageMediaRepository(FirebaseStorage.instance),
         configuration: configuration,
+        telemetry: telemetry,
       ),
     );
 
@@ -94,6 +106,7 @@ class TropicaGuideApp extends StatelessWidget {
     this.deletionRecovery,
     this.media,
     this.configuration,
+    this.telemetry,
   });
 
   final AuthService auth;
@@ -110,6 +123,7 @@ class TropicaGuideApp extends StatelessWidget {
   final TripDeletionRecoveryRepository? deletionRecovery;
   final MediaRepository? media;
   final AppConfiguration? configuration;
+  final AppTelemetry? telemetry;
 
   Widget _buildMaterialApp(Widget home) {
     return MaterialApp(
@@ -179,6 +193,7 @@ class TropicaGuideApp extends StatelessWidget {
           deletionRecovery: deletionRecovery,
           media: media,
           configuration: configuration,
+          telemetry: telemetry,
         );
       },
     );
@@ -232,6 +247,7 @@ class SignedInHome extends StatefulWidget {
     this.deletionRecovery,
     this.media,
     this.configuration,
+    this.telemetry,
   });
 
   final AuthService auth;
@@ -249,6 +265,7 @@ class SignedInHome extends StatefulWidget {
   final TripDeletionRecoveryRepository? deletionRecovery;
   final MediaRepository? media;
   final AppConfiguration? configuration;
+  final AppTelemetry? telemetry;
 
   @override
   State<SignedInHome> createState() => _SignedInHomeState();
@@ -478,6 +495,7 @@ class _SignedInHomeState extends State<SignedInHome> {
           recommendations: recommendations,
           applications: applications,
           itineraries: itineraries,
+          telemetry: widget.telemetry,
         );
       case _TripDestination.cover:
         if (media == null) {
@@ -532,6 +550,7 @@ class _SignedInHomeState extends State<SignedInHome> {
                   uid: widget.user.uid,
                   trips: widget.trips,
                   onOpenTrip: widget.itineraries == null ? null : _openTrip,
+                  telemetry: widget.telemetry,
                 ),
               ),
             ],

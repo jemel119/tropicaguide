@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../services/app_telemetry.dart';
 import '../services/itinerary_repository.dart';
 import '../services/recommendation_apply_repository.dart';
 import '../services/recommendation_repository.dart';
@@ -15,6 +18,7 @@ class RecommendationsScreen extends StatefulWidget {
     required this.recommendations,
     required this.applications,
     required this.itineraries,
+    this.telemetry,
   });
 
   final String uid;
@@ -22,6 +26,7 @@ class RecommendationsScreen extends StatefulWidget {
   final RecommendationRepository recommendations;
   final RecommendationApplyRepository applications;
   final ItineraryRepository itineraries;
+  final AppTelemetry? telemetry;
 
   @override
   State<RecommendationsScreen> createState() =>
@@ -32,6 +37,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   final _form = GlobalKey<FormState>();
   final _start = TextEditingController(text: '09:00');
   final _end = TextEditingController(text: '17:00');
+  final _scrollController = ScrollController();
+  final _resultsKey = GlobalKey();
+  final _reportedApplications = <String>{};
 
   late Stream<TripItinerary> _tripFeed;
   late Stream<RecommendationFeed> _resultFeed;
@@ -50,6 +58,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   bool _busy = false;
   bool _confirming = false;
   bool _simulationAcknowledged = false;
+  bool _viewCheckScheduled = false;
+  bool _viewEventSent = false;
 
   String? _message;
   String? _recoveryError;
@@ -57,6 +67,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_queueViewCheck);
     _setFeeds();
     _recover();
   }
@@ -65,7 +76,87 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   void dispose() {
     _start.dispose();
     _end.dispose();
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _reportViewed() async {
+    try {
+      await widget.telemetry?.recommendationViewed();
+    } catch (_) {
+      // Telemetry must not interrupt reviewing the comparison.
+    }
+  }
+
+  Future<void> _reportApplied(String method) async {
+    try {
+      await widget.telemetry?.recommendationApplied(method: method);
+    } catch (_) {
+      // Telemetry must not change a confirmed application result.
+    }
+  }
+
+  Future<void> _reportFailure(
+    TelemetryOperation operation,
+    Object error,
+    StackTrace stackTrace,
+  ) async {
+    try {
+      await widget.telemetry?.recordFailure(
+        operation: operation,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } catch (_) {
+      // Reporting must not interfere with retrying a request.
+    }
+  }
+
+  void _queueViewCheck() {
+    if (!mounted ||
+        widget.telemetry == null ||
+        _viewEventSent ||
+        _viewCheckScheduled) {
+      return;
+    }
+
+    _viewCheckScheduled = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _viewCheckScheduled = false;
+
+      if (!mounted ||
+          _viewEventSent ||
+          !(ModalRoute.of(context)?.isCurrent ?? true)) {
+        return;
+      }
+
+      final renderObject = _resultsKey.currentContext?.findRenderObject();
+
+      if (renderObject is! RenderBox || !renderObject.hasSize) {
+        return;
+      }
+
+      final size = MediaQuery.sizeOf(context);
+      final padding = MediaQuery.paddingOf(context);
+
+      final visibleArea = Rect.fromLTRB(
+        0,
+        padding.top + kToolbarHeight,
+        size.width,
+        size.height - padding.bottom,
+      );
+
+      final resultArea =
+          renderObject.localToGlobal(Offset.zero) & renderObject.size;
+
+      if (!resultArea.overlaps(visibleArea)) {
+        return;
+      }
+
+      _viewEventSent = true;
+      unawaited(_reportViewed());
+    });
   }
 
   void _setFeeds() {
@@ -216,7 +307,15 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       });
 
       await _recover();
-    } on TripFailure catch (error) {
+    } on TripFailure catch (error, stackTrace) {
+      unawaited(
+        _reportFailure(
+          TelemetryOperation.recommendationLoad,
+          error,
+          stackTrace,
+        ),
+      );
+
       if (!mounted) {
         return;
       }
@@ -233,7 +332,15 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       if (error.terminal) {
         await _recover();
       }
-    } catch (_) {
+    } catch (error, stackTrace) {
+      unawaited(
+        _reportFailure(
+          TelemetryOperation.recommendationLoad,
+          error,
+          stackTrace,
+        ),
+      );
+
       if (mounted) {
         setState(() {
           _message =
@@ -264,6 +371,11 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     try {
       await widget.applications.submit(widget.uid, command);
 
+      if (widget.telemetry != null &&
+          _reportedApplications.add(command.id)) {
+        unawaited(_reportApplied(command.method));
+      }
+
       if (!mounted) {
         return;
       }
@@ -275,7 +387,15 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       });
 
       await _recover();
-    } on TripFailure catch (error) {
+    } on TripFailure catch (error, stackTrace) {
+      unawaited(
+        _reportFailure(
+          TelemetryOperation.recommendationApply,
+          error,
+          stackTrace,
+        ),
+      );
+
       if (!mounted) {
         return;
       }
@@ -292,7 +412,15 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       if (error.terminal) {
         await _recover();
       }
-    } catch (_) {
+    } catch (error, stackTrace) {
+      unawaited(
+        _reportFailure(
+          TelemetryOperation.recommendationApply,
+          error,
+          stackTrace,
+        ),
+      );
+
       if (mounted) {
         setState(() {
           _message =
@@ -848,6 +976,10 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       return const Text('Loading comparisons…');
     }
 
+    if (feed.records.isNotEmpty) {
+      _queueViewCheck();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -859,8 +991,23 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           const Text('No comparisons yet.')
         else ...[
           const Text('Latest five comparisons'),
-          for (final record in feed.records)
-            _record(record, trip, !feed.fromCache),
+          for (var index = 0; index < feed.records.length; index++)
+            if (index == 0)
+              Padding(
+                key: _resultsKey,
+                padding: EdgeInsets.zero,
+                child: _record(
+                  feed.records[index],
+                  trip,
+                  !feed.fromCache,
+                ),
+              )
+            else
+              _record(
+                feed.records[index],
+                trip,
+                !feed.fromCache,
+              ),
         ],
       ],
     );
@@ -1007,6 +1154,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       child: Scaffold(
         appBar: AppBar(title: const Text('Plan comparison')),
         body: ListView(
+          controller: _scrollController,
           padding: const EdgeInsets.all(24),
           children: [
             if (_checking || _busy)

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../services/app_telemetry.dart';
 import '../services/profile_repository.dart';
 import '../services/trip_repository.dart';
 
@@ -9,11 +12,13 @@ class TripsScreen extends StatefulWidget {
     required this.uid,
     required this.trips,
     this.onOpenTrip,
+    this.telemetry,
   });
 
   final String uid;
   final TripRepository trips;
   final ValueChanged<String>? onOpenTrip;
+  final AppTelemetry? telemetry;
 
   @override
   State<TripsScreen> createState() => _TripsScreenState();
@@ -25,6 +30,7 @@ class _TripsScreenState extends State<TripsScreen> {
   final _start = TextEditingController();
   final _end = TextEditingController();
   final _budget = TextEditingController();
+  final _reportedCreations = <String>{};
 
   late Stream<TripFeed> _feed;
 
@@ -51,6 +57,29 @@ class _TripsScreenState extends State<TripsScreen> {
     _end.dispose();
     _budget.dispose();
     super.dispose();
+  }
+
+  Future<void> _reportCreated() async {
+    try {
+      await widget.telemetry?.tripCreated();
+    } catch (_) {
+      // Telemetry must not change the confirmed trip result.
+    }
+  }
+
+  Future<void> _reportFailure(
+    Object error,
+    StackTrace stackTrace,
+  ) async {
+    try {
+      await widget.telemetry?.recordFailure(
+        operation: TelemetryOperation.tripCreation,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } catch (_) {
+      // Reporting must not interfere with retrying the request.
+    }
   }
 
   Future<void> _recover() async {
@@ -144,13 +173,20 @@ class _TripsScreenState extends State<TripsScreen> {
     _requestId ??= widget.trips.newRequestId(widget.uid);
     _submitted = draft;
 
+    final requestId = _requestId!;
+
     setState(() {
       _busy = true;
       _message = null;
     });
 
     try {
-      await widget.trips.submit(widget.uid, _requestId!, draft);
+      await widget.trips.submit(widget.uid, requestId, draft);
+
+      if (widget.telemetry != null &&
+          _reportedCreations.add(requestId)) {
+        unawaited(_reportCreated());
+      }
 
       if (!mounted) {
         return;
@@ -162,7 +198,9 @@ class _TripsScreenState extends State<TripsScreen> {
         _submitted = null;
         _message = 'Trip created.';
       });
-    } on TripFailure catch (error) {
+    } on TripFailure catch (error, stackTrace) {
+      unawaited(_reportFailure(error, stackTrace));
+
       if (mounted) {
         setState(() {
           _message = error.message;
