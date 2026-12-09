@@ -1,10 +1,13 @@
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
+const { getStorage } = require("firebase-admin/storage");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const { onObjectFinalized } = require("firebase-functions/v2/storage");
 
 const { processCreateTrip } = require("./trip_commands");
 const { processTripUpdateRequest } = require("./trip_update_commands");
 const { processTripDeleteRequest } = require("./trip_delete_commands");
+const { processTripCoverFinalized } = require("./trip_media_commands");
 const { processItineraryRequest } = require("./itinerary_commands");
 const {
   processCollaborationRequest,
@@ -82,6 +85,23 @@ exports.deleteTrip = onDocumentCreated(
       getFirestore(),
       event.params.uid,
       event.params.requestId,
+    );
+  },
+);
+
+exports.cleanupTripCover = onObjectFinalized(
+  {
+    ...options,
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    await processTripCoverFinalized(
+      getFirestore(),
+      getStorage(),
+      event.data,
     );
   },
 );
