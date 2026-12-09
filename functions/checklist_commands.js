@@ -43,6 +43,35 @@ function labelId(value) {
     .digest("hex");
 }
 
+function validTemplateItems(items) {
+  if (!Array.isArray(items) ||
+      items.length < 1 ||
+      items.length > MAX_ITEMS) {
+    return false;
+  }
+
+  const keys = new Set();
+
+  for (const label of items) {
+    if (typeof label !== "string" ||
+        label.length > 120 ||
+        normalizedLabel(label).length < 1 ||
+        normalizedLabel(label).length > 120) {
+      return false;
+    }
+
+    const key = labelId(label);
+
+    if (keys.has(key)) {
+      return false;
+    }
+
+    keys.add(key);
+  }
+
+  return true;
+}
+
 async function processChecklistRequest(db, uid, requestId) {
   const requestRef = db.doc(
     `users/${uid}/checklistRequests/${requestId}`,
@@ -58,7 +87,10 @@ async function processChecklistRequest(db, uid, requestId) {
     const request = requestSnapshot.data();
 
     if (request.status !== "pending") {
-      return { status: request.status };
+      return {
+        status: request.status,
+        templateId: request.templateId ?? null,
+      };
     }
 
     function reject(error) {
@@ -74,6 +106,8 @@ async function processChecklistRequest(db, uid, requestId) {
     const payloadKeys = {
       add: ["label"],
       applyTemplate: ["templateId"],
+      applyPersonalTemplate: ["templateId", "templateRevision"],
+      saveTemplate: ["title"],
       setDone: ["itemId", "done"],
       assign: ["itemId", "assignedTo"],
       remove: ["itemId"],
@@ -89,7 +123,11 @@ async function processChecklistRequest(db, uid, requestId) {
       return reject("This checklist request is invalid.");
     }
 
-    const merging = ["add", "applyTemplate"].includes(request.action);
+    const merging = [
+      "add",
+      "applyTemplate",
+      "applyPersonalTemplate",
+    ].includes(request.action);
 
     if ((merging && request.expectedRevision !== null) ||
         (!merging &&
@@ -122,6 +160,20 @@ async function processChecklistRequest(db, uid, requestId) {
       }
 
       labels = TEMPLATES[templateId];
+    }
+
+    if (request.action === "applyPersonalTemplate" &&
+        (!validId(request.payload.templateId) ||
+         !Number.isSafeInteger(request.payload.templateRevision) ||
+         request.payload.templateRevision < 1)) {
+      return reject("Choose a valid saved template.");
+    }
+
+    if (request.action === "saveTemplate" &&
+        (typeof request.payload.title !== "string" ||
+         request.payload.title.trim().length < 2 ||
+         request.payload.title.trim().length > 80)) {
+      return reject("Use 2–80 characters for the template title.");
     }
 
     if (["setDone", "assign", "remove"].includes(request.action) &&
@@ -207,10 +259,10 @@ async function processChecklistRequest(db, uid, requestId) {
       );
     }
 
-    if (["reset", "restore"].includes(request.action) &&
+    if (["reset", "restore", "saveTemplate"].includes(request.action) &&
         currentRevision !== request.expectedRevision) {
       return reject(
-        "The checklist changed. Reload it before resetting or restoring.",
+        "The checklist changed. Reload it before continuing.",
       );
     }
 
@@ -224,6 +276,79 @@ async function processChecklistRequest(db, uid, requestId) {
           assignedSnapshot.data()?.invitationStatus !== "accepted") {
         return reject("Assign items only to accepted trip members.");
       }
+    }
+
+    if (request.action === "applyPersonalTemplate") {
+      const templateSnapshot = await transaction.get(
+        db.doc(
+          `users/${uid}/checklistTemplates/${request.payload.templateId}`,
+        ),
+      );
+
+      const template = templateSnapshot.data();
+
+      if (!templateSnapshot.exists ||
+          template.schemaVersion !== 1 ||
+          template.revision !== request.payload.templateRevision ||
+          !validTemplateItems(template.items)) {
+        return reject(
+          "This saved template changed or is unavailable. Reload templates.",
+        );
+      }
+
+      labels = template.items.map(normalizedLabel);
+    }
+
+    if (request.action === "saveTemplate") {
+      const templateLabels = [...items.values()]
+        .map((item) => item.label);
+
+      if (!validTemplateItems(templateLabels)) {
+        return reject(
+          "Save a checklist containing one to 50 valid, distinct tasks.",
+        );
+      }
+
+      const templateId = createHash("sha256")
+        .update(JSON.stringify([uid, requestId]))
+        .digest("hex");
+
+      const templateRef = db.doc(
+        `users/${uid}/checklistTemplates/${templateId}`,
+      );
+
+      const existingTemplate = await transaction.get(templateRef);
+
+      if (existingTemplate.exists) {
+        return reject(
+          "This request conflicts with an existing saved template.",
+        );
+      }
+
+      transaction.create(templateRef, {
+        schemaVersion: 1,
+        title: request.payload.title.trim(),
+        items: templateLabels.map(normalizedLabel),
+        revision: 1,
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+
+      transaction.update(requestRef, {
+        status: "succeeded",
+        templateId,
+        resultRevision: currentRevision,
+        addedCount: 0,
+        resetId: null,
+        completedAt: FieldValue.serverTimestamp(),
+      });
+
+      return {
+        status: "succeeded",
+        templateId,
+        resultRevision: currentRevision,
+        addedCount: 0,
+      };
     }
 
     let resetRef = null;
@@ -274,7 +399,6 @@ async function processChecklistRequest(db, uid, requestId) {
       return reject("There are no checklist items to reset.");
     }
 
-    const changedCount = merging ? additions.length : items.size;
     const revision = merging && additions.length === 0
       ? currentRevision
       : currentRevision + 1;
@@ -371,7 +495,7 @@ async function processChecklistRequest(db, uid, requestId) {
     transaction.update(requestRef, {
       status: "succeeded",
       resultRevision: revision,
-      addedCount: merging ? changedCount : 0,
+      addedCount: merging ? additions.length : 0,
       resetId: request.action === "reset" ? lastResetId : null,
       completedAt: FieldValue.serverTimestamp(),
     });
@@ -379,7 +503,7 @@ async function processChecklistRequest(db, uid, requestId) {
     return {
       status: "succeeded",
       resultRevision: revision,
-      addedCount: merging ? changedCount : 0,
+      addedCount: merging ? additions.length : 0,
     };
   });
 }
