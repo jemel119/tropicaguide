@@ -41,10 +41,7 @@ class TripRecordCursor {
 }
 
 class TripRecordPage {
-  const TripRecordPage({
-    required this.records,
-    required this.nextCursor,
-  });
+  const TripRecordPage({required this.records, required this.nextCursor});
 
   final List<TripRecord> records;
   final TripRecordCursor? nextCursor;
@@ -100,10 +97,7 @@ class FirestoreTripRecordRepository implements TripRecordRepository {
       final before = await tripRef.get(_server);
       final trip = before.data();
 
-      final member = await tripRef
-          .collection('members')
-          .doc(uid)
-          .get(_server);
+      final member = await tripRef.collection('members').doc(uid).get(_server);
 
       final memberData = member.data();
 
@@ -127,9 +121,7 @@ class FirestoreTripRecordRepository implements TripRecordRepository {
       final stateRef = tripRef.collection('packing').doc('state');
 
       final listRevision = kind == TripRecordKind.packing
-          ? _revision(
-              (await stateRef.get(_server)).data()?['revision'] ?? 0,
-            )
+          ? _revision((await stateRef.get(_server)).data()?['revision'] ?? 0)
           : tripRevision;
 
       if (cursor != null &&
@@ -142,9 +134,7 @@ class FirestoreTripRecordRepository implements TripRecordRepository {
       }
 
       Query<Map<String, dynamic>> query = tripRef
-          .collection(
-            kind == TripRecordKind.stops ? 'stops' : 'packingItems',
-          )
+          .collection(kind == TripRecordKind.stops ? 'stops' : 'packingItems')
           .orderBy(FieldPath.documentId)
           .limit(pageSize);
 
@@ -156,9 +146,7 @@ class FirestoreTripRecordRepository implements TripRecordRepository {
       final after = await tripRef.get(_server);
 
       final latestListRevision = kind == TripRecordKind.packing
-          ? _revision(
-              (await stateRef.get(_server)).data()?['revision'] ?? 0,
-            )
+          ? _revision((await stateRef.get(_server)).data()?['revision'] ?? 0)
           : _revision(after.data()?['revision']);
 
       if (!after.exists ||
@@ -172,10 +160,7 @@ class FirestoreTripRecordRepository implements TripRecordRepository {
 
       final records = documents.docs.map((document) {
         if (kind == TripRecordKind.stops) {
-          final stop = ItineraryStop.fromMap(
-            document.id,
-            document.data(),
-          );
+          final stop = ItineraryStop.fromMap(document.id, document.data());
 
           stop.validate(
             tripStartDate: trip['startDate'] as String,
@@ -189,10 +174,7 @@ class FirestoreTripRecordRepository implements TripRecordRepository {
           );
         }
 
-        final item = PackingItem.fromMap(
-          document.id,
-          document.data(),
-        );
+        final item = PackingItem.fromMap(document.id, document.data());
 
         return TripRecord(
           id: document.id,

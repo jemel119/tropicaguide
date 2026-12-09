@@ -78,8 +78,9 @@ Future<void> main() async {
         packing: FirestorePackingRepository(firestore),
         checklists: FirestoreChecklistRepository(firestore),
         recommendations: FirestoreRecommendationRepository(firestore),
-        recommendationApplications:
-            FirestoreRecommendationApplyRepository(firestore),
+        recommendationApplications: FirestoreRecommendationApplyRepository(
+          firestore,
+        ),
         tripUpdates: FirestoreTripUpdateRepository(firestore),
         tripDeletions: FirestoreTripDeleteRepository(firestore),
         deletionRecovery: FirestoreTripDeletionRecoveryRepository(firestore),
@@ -228,14 +229,11 @@ class _TropicaGuideAppState extends State<TropicaGuideApp> {
         return;
       }
 
-      if (initialTarget != null &&
-          sequence == _notificationSequence) {
+      if (initialTarget != null && sequence == _notificationSequence) {
         _queueNotification(initialTarget);
       }
     } catch (_) {
-      debugPrint(
-        'TropicaGuide push initialization could not be completed.',
-      );
+      debugPrint('TropicaGuide push initialization could not be completed.');
     }
   }
 
@@ -434,8 +432,9 @@ class _SignedInHomeState extends State<SignedInHome> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.pendingNotification != widget.pendingNotification) {
-      oldWidget.pendingNotification
-          ?.removeListener(_schedulePendingNotification);
+      oldWidget.pendingNotification?.removeListener(
+        _schedulePendingNotification,
+      );
       widget.pendingNotification?.addListener(_schedulePendingNotification);
       _schedulePendingNotification();
     }
@@ -457,8 +456,7 @@ class _SignedInHomeState extends State<SignedInHome> {
 
   @override
   void dispose() {
-    widget.pendingNotification
-        ?.removeListener(_schedulePendingNotification);
+    widget.pendingNotification?.removeListener(_schedulePendingNotification);
     _foregroundSubscription?.cancel();
     _notificationSession?.dispose();
 
@@ -596,10 +594,7 @@ class _SignedInHomeState extends State<SignedInHome> {
       registrations: widget.registrations!,
       session: _notificationSession,
       onOpenTarget: (target) {
-        return _openNotificationSafely(
-          target,
-          fromInbox: true,
-        );
+        return _openNotificationSafely(target, fromInbox: true);
       },
     );
   }
@@ -609,15 +604,11 @@ class _SignedInHomeState extends State<SignedInHome> {
     bool fromInbox = false,
   }) async {
     try {
-      await _openNotificationTarget(
-        target,
-        fromInbox: fromInbox,
-      );
+      await _openNotificationTarget(target, fromInbox: fromInbox);
     } on TripFailure catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
       }
     } catch (_) {
       if (mounted) {
@@ -701,9 +692,7 @@ class _SignedInHomeState extends State<SignedInHome> {
           setState(() => _selected = _notificationsIndex);
         } else {
           await Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => _notificationsScreen(),
-            ),
+            MaterialPageRoute<void>(builder: (_) => _notificationsScreen()),
           );
         }
     }
@@ -718,10 +707,7 @@ class _SignedInHomeState extends State<SignedInHome> {
 
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => MediaScreen(
-          uid: widget.user.uid,
-          repository: media,
-        ),
+        builder: (_) => MediaScreen(uid: widget.user.uid, repository: media),
       ),
     );
   }
@@ -951,9 +937,8 @@ class _SignedInHomeState extends State<SignedInHome> {
         );
     }
 
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   @override
@@ -992,12 +977,8 @@ class _SignedInHomeState extends State<SignedInHome> {
             onSignOut: _signOut,
           ),
           if (collaboration != null)
-            InvitationsScreen(
-              uid: widget.user.uid,
-              repository: collaboration,
-            ),
-          if (_hasNotifications)
-            _notificationsScreen(),
+            InvitationsScreen(uid: widget.user.uid, repository: collaboration),
+          if (_hasNotifications) _notificationsScreen(),
         ],
       ),
       floatingActionButton: _selected == 1 && widget.media != null

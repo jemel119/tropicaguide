@@ -129,10 +129,7 @@ class FirestoreTripUpdateRepository implements TripUpdateRepository {
   String newRequestId(String uid) => _requests(uid).doc().id;
 
   @override
-  Future<TripUpdateCommand?> loadPending(
-    String uid,
-    String tripId,
-  ) async {
+  Future<TripUpdateCommand?> loadPending(String uid, String tripId) async {
     try {
       final snapshot = await _requests(uid)
           .where('tripId', isEqualTo: tripId)
@@ -141,11 +138,8 @@ class FirestoreTripUpdateRepository implements TripUpdateRepository {
           .limit(1)
           .get(const GetOptions(source: Source.server));
 
-      if (snapshot.metadata.isFromCache ||
-          snapshot.metadata.hasPendingWrites) {
-        throw const TripFailure(
-          'Earlier trip updates could not be confirmed.',
-        );
+      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
+        throw const TripFailure('Earlier trip updates could not be confirmed.');
       }
 
       if (snapshot.docs.isEmpty) {
@@ -154,19 +148,13 @@ class FirestoreTripUpdateRepository implements TripUpdateRepository {
 
       final document = snapshot.docs.single;
 
-      return TripUpdateCommand.fromRequest(
-        document.id,
-        uid,
-        document.data(),
-      );
+      return TripUpdateCommand.fromRequest(document.id, uid, document.data());
     } on TripFailure {
       rethrow;
     } on FirebaseException catch (error) {
       throw _failure(error);
     } catch (_) {
-      throw const TripFailure(
-        'Earlier trip updates could not be checked.',
-      );
+      throw const TripFailure('Earlier trip updates could not be checked.');
     }
   }
 
@@ -184,8 +172,7 @@ class FirestoreTripUpdateRepository implements TripUpdateRepository {
           if (existing == null ||
               expected.entries.any(
                 (entry) =>
-                    _canonical(existing[entry.key]) !=
-                    _canonical(entry.value),
+                    _canonical(existing[entry.key]) != _canonical(entry.value),
               )) {
             throw const TripFailure(
               'This request ID belongs to a different trip update.',
@@ -265,9 +252,7 @@ class FirestoreTripUpdateRepository implements TripUpdateRepository {
       if (input is Map) {
         final keys = input.keys.cast<String>().toList()..sort();
 
-        return {
-          for (final key in keys) key: normalize(input[key]),
-        };
+        return {for (final key in keys) key: normalize(input[key])};
       }
 
       if (input is List) {
@@ -290,13 +275,9 @@ class FirestoreTripUpdateRepository implements TripUpdateRepository {
         );
       case 'unavailable':
       case 'deadline-exceeded':
-        return const TripFailure(
-          'Connect to the internet and retry.',
-        );
+        return const TripFailure('Connect to the internet and retry.');
       case 'aborted':
-        return const TripFailure(
-          'The trip is changing. Please retry.',
-        );
+        return const TripFailure('The trip is changing. Please retry.');
       case 'failed-precondition':
         return const TripFailure(
           'Trip editing is not ready. '

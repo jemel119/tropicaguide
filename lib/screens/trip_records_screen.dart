@@ -116,9 +116,7 @@ class _TripRecordsScreenState extends State<TripRecordsScreen> {
           const SizedBox(height: 16),
           DropdownButtonFormField<TripRecordKind>(
             initialValue: _kind,
-            decoration: const InputDecoration(
-              labelText: 'Record collection',
-            ),
+            decoration: const InputDecoration(labelText: 'Record collection'),
             items: const [
               DropdownMenuItem(
                 value: TripRecordKind.stops,
@@ -144,18 +142,13 @@ class _TripRecordsScreenState extends State<TripRecordsScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(_error!),
-              ),
+              child: Semantics(liveRegion: true, child: Text(_error!)),
             ),
           for (final record in _records)
             Card(
               child: ListTile(
                 title: Text(record.title),
-                subtitle: Text(
-                  '${record.detail}\nID: ${record.id}',
-                ),
+                subtitle: Text('${record.detail}\nID: ${record.id}'),
               ),
             ),
           if (!_loading && _records.isEmpty && _error == null)
@@ -163,9 +156,7 @@ class _TripRecordsScreenState extends State<TripRecordsScreen> {
           if (!_finished)
             FilledButton(
               onPressed: _loading ? null : () => _load(),
-              child: Text(
-                _records.isEmpty ? 'Load records' : 'Load next 25',
-              ),
+              child: Text(_records.isEmpty ? 'Load records' : 'Load next 25'),
             ),
           OutlinedButton(
             onPressed: _loading ? null : () => _load(reset: true),

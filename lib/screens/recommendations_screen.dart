@@ -29,8 +29,7 @@ class RecommendationsScreen extends StatefulWidget {
   final AppTelemetry? telemetry;
 
   @override
-  State<RecommendationsScreen> createState() =>
-      _RecommendationsScreenState();
+  State<RecommendationsScreen> createState() => _RecommendationsScreenState();
 }
 
 class _RecommendationsScreenState extends State<RecommendationsScreen> {
@@ -231,8 +230,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           final options = generation.options;
 
           _planningOptions = {
-            'requiredActivityIds':
-                options['requiredActivityIds'] ?? <String>[],
+            'requiredActivityIds': options['requiredActivityIds'] ?? <String>[],
             'unavailableActivityIds':
                 options['unavailableActivityIds'] ?? <String>[],
             'costOverridesCents':
@@ -289,10 +287,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     });
 
     try {
-      final record = await widget.recommendations.submit(
-        widget.uid,
-        command,
-      );
+      final record = await widget.recommendations.submit(widget.uid, command);
 
       if (!mounted) {
         return;
@@ -354,9 +349,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     }
   }
 
-  Future<void> _submitApplication(
-    RecommendationApplyCommand command,
-  ) async {
+  Future<void> _submitApplication(RecommendationApplyCommand command) async {
     if (_busy || _checking || _confirming) {
       return;
     }
@@ -371,8 +364,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     try {
       await widget.applications.submit(widget.uid, command);
 
-      if (widget.telemetry != null &&
-          _reportedApplications.add(command.id)) {
+      if (widget.telemetry != null && _reportedApplications.add(command.id)) {
         unawaited(_reportApplied(command.method));
       }
 
@@ -446,9 +438,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     try {
       result = await Navigator.of(context).push<Map<String, dynamic>>(
         MaterialPageRoute(
-          builder: (context) => PlanningOptionsScreen(
-            initialOptions: _planningOptions,
-          ),
+          builder: (context) =>
+              PlanningOptionsScreen(initialOptions: _planningOptions),
         ),
       );
     } finally {
@@ -491,13 +482,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
         options: {
           'mode': 'simulated',
           'startMinute': _parseTime(_start.text)!,
-          'endMinute': _parseTime(
-            _end.text,
-            allowEndOfDay: true,
-          )!,
+          'endMinute': _parseTime(_end.text, allowEndOfDay: true)!,
           'requiredActivityIds': _planningOptions['requiredActivityIds'],
-          'unavailableActivityIds':
-              _planningOptions['unavailableActivityIds'],
+          'unavailableActivityIds': _planningOptions['unavailableActivityIds'],
           'costOverridesCents': _planningOptions['costOverridesCents'],
         },
       ),
@@ -527,10 +514,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     final weather = _map(provenance['weather']);
     final days = weather['days'];
 
-    final usesAvailableForecast = days is List &&
-        days.any(
-          (value) => _map(value)['status'] == 'available',
-        );
+    final usesAvailableForecast =
+        days is List &&
+        days.any((value) => _map(value)['status'] == 'available');
 
     if (usesAvailableForecast) {
       final checkedAtValue = weather['checkedAt'];
@@ -635,10 +621,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   }
 
   String _percentage(dynamic value) {
-    return value is num &&
-            value.isFinite &&
-            value >= 0 &&
-            value <= 1
+    return value is num && value.isFinite && value >= 0 && value <= 1
         ? '${(value * 100).toStringAsFixed(1)}%'
         : 'Unavailable';
   }
@@ -659,9 +642,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Estimated cost: ${_money(metrics['totalCostCents'])}'),
-        Text(
-          'Travel: ${travel is int ? '$travel minutes' : 'Unavailable'}',
-        ),
+        Text('Travel: ${travel is int ? '$travel minutes' : 'Unavailable'}'),
         Text(
           'Mean preference coverage: '
           '${_percentage(metrics['meanCoverage'])}',
@@ -689,9 +670,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
                     return ListTile(
                       title: Text(
-                        index is int
-                            ? 'Traveler ${index + 1}'
-                            : 'Traveler',
+                        index is int ? 'Traveler ${index + 1}' : 'Traveler',
                       ),
                       subtitle: Text(
                         member['status'] == 'unknown'
@@ -721,8 +700,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
         final candidate = _map(value);
 
         if (candidate['id'] is String && candidate['title'] is String) {
-          titles[candidate['id'] as String] =
-              candidate['title'] as String;
+          titles[candidate['id'] as String] = candidate['title'] as String;
         }
       }
     }
@@ -760,7 +738,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     required bool allowApply,
     int? alternativeIndex,
   }) {
-    final enabled = allowApply &&
+    final enabled =
+        allowApply &&
         _canRequest(trip) &&
         record.inputRevision == trip.revision &&
         record.status == 'ready' &&
@@ -772,10 +751,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
             ..._texts(plan['labels']).map(Text.new),
             const SizedBox(height: 8),
             _metrics(_map(plan['metrics'])),
@@ -945,11 +921,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           title: const Text('Planning assumptions'),
           childrenPadding: const EdgeInsets.all(12),
           children: [
-            for (final key in [
-              'openingWindows',
-              'travelTimes',
-              'availability',
-            ])
+            for (final key in ['openingWindows', 'travelTimes', 'availability'])
               if (provenance[key] is String)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -996,18 +968,10 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               Padding(
                 key: _resultsKey,
                 padding: EdgeInsets.zero,
-                child: _record(
-                  feed.records[index],
-                  trip,
-                  !feed.fromCache,
-                ),
+                child: _record(feed.records[index], trip, !feed.fromCache),
               )
             else
-              _record(
-                feed.records[index],
-                trip,
-                !feed.fromCache,
-              ),
+              _record(feed.records[index], trip, !feed.fromCache),
         ],
       ],
     );
@@ -1023,7 +987,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               : 'Planning information could not be loaded.',
         ),
         OutlinedButton(
-          onPressed: _busy ||
+          onPressed:
+              _busy ||
                   _checking ||
                   _confirming ||
                   _pending != null ||
@@ -1047,10 +1012,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            trip.title,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text(trip.title, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           const Text(
             'Compare plans using your trip budget and shared preferences. '
@@ -1079,10 +1041,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               hintText: 'HH:MM',
             ),
             validator: (value) {
-              final end = _parseTime(
-                value ?? '',
-                allowEndOfDay: true,
-              );
+              final end = _parseTime(value ?? '', allowEndOfDay: true);
               final start = _parseTime(_start.text);
 
               if (end == null) {
@@ -1096,13 +1055,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: enabled
-                ? () => _openPlanningOptions(trip)
-                : null,
+            onPressed: enabled ? () => _openPlanningOptions(trip) : null,
             icon: const Icon(Icons.tune),
-            label: const Text(
-              'Activity constraints and simulated changes',
-            ),
+            label: const Text('Activity constraints and simulated changes'),
           ),
           const Text(
             'Choose required activities, simulate closures, '
@@ -1140,7 +1095,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !_busy &&
+      canPop:
+          !_busy &&
           !_confirming &&
           _pending == null &&
           _pendingApplication == null,
@@ -1169,10 +1125,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
             ],
             if (_recoveryError != null) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_recoveryError!),
-              ),
+              Semantics(liveRegion: true, child: Text(_recoveryError!)),
             ],
             if (_pending != null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
@@ -1181,9 +1134,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                 child: const Text('Retry planning request'),
               ),
             ],
-            if (_pendingApplication != null &&
-                !_checking &&
-                !_busy) ...[
+            if (_pendingApplication != null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => _submitApplication(_pendingApplication!),

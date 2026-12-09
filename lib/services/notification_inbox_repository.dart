@@ -50,10 +50,7 @@ class NotificationInboxFeed {
 abstract class NotificationInboxRepository {
   Stream<NotificationInboxFeed> watchLatest(String uid);
 
-  Future<void> markRead(
-    String uid,
-    String notificationId,
-  );
+  Future<void> markRead(String uid, String notificationId);
 }
 
 class FirestoreNotificationInboxRepository
@@ -75,16 +72,10 @@ class FirestoreNotificationInboxRepository
   }
 
   CollectionReference<Map<String, dynamic>> _collection(String uid) {
-    return _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('notifications');
+    return _firestore.collection('users').doc(uid).collection('notifications');
   }
 
-  InboxNotification _parse(
-    String id,
-    Map<String, dynamic> data,
-  ) {
+  InboxNotification _parse(String id, Map<String, dynamic> data) {
     final title = data['title'];
     final body = data['body'];
     final createdAt = data['createdAt'];
@@ -156,10 +147,7 @@ class FirestoreNotificationInboxRepository
   }
 
   @override
-  Future<void> markRead(
-    String uid,
-    String notificationId,
-  ) async {
+  Future<void> markRead(String uid, String notificationId) async {
     _validateUid(uid);
 
     if (!_validId(notificationId)) {
@@ -180,18 +168,13 @@ class FirestoreNotificationInboxRepository
           );
         }
 
-        final notification = _parse(
-          snapshot.id,
-          snapshot.data()!,
-        );
+        final notification = _parse(snapshot.id, snapshot.data()!);
 
         if (notification.isRead) {
           return;
         }
 
-        transaction.update(reference, {
-          'readAt': FieldValue.serverTimestamp(),
-        });
+        transaction.update(reference, {'readAt': FieldValue.serverTimestamp()});
       });
     } on NotificationInboxFailure {
       rethrow;

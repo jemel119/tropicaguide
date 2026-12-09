@@ -79,10 +79,7 @@ class _TripEditorScreenState extends State<TripEditorScreen> {
 
       setState(() => _pending = pending);
 
-      final trip = await widget.itineraries.load(
-        widget.uid,
-        widget.tripId,
-      );
+      final trip = await widget.itineraries.load(widget.uid, widget.tripId);
 
       if (!mounted) {
         return;
@@ -95,9 +92,7 @@ class _TripEditorScreenState extends State<TripEditorScreen> {
         _title.text = pending?.draft.title ?? trip.title;
         _start.text = pending?.draft.startDate ?? trip.startDate;
         _end.text = pending?.draft.endDate ?? trip.endDate;
-        _budget.text = _money(
-          pending?.draft.budgetCents ?? trip.budgetCents,
-        );
+        _budget.text = _money(pending?.draft.budgetCents ?? trip.budgetCents);
 
         if (pending != null) {
           _message =
@@ -157,11 +152,13 @@ class _TripEditorScreenState extends State<TripEditorScreen> {
       return;
     }
 
-    final affected = trip.stops.where(
-      (stop) =>
-          stop.date.compareTo(draft.startDate) < 0 ||
-          stop.date.compareTo(draft.endDate) > 0,
-    ).toList();
+    final affected = trip.stops
+        .where(
+          (stop) =>
+              stop.date.compareTo(draft.startDate) < 0 ||
+              stop.date.compareTo(draft.endDate) > 0,
+        )
+        .toList();
 
     setState(() => _confirming = true);
 
@@ -289,8 +286,7 @@ class _TripEditorScreenState extends State<TripEditorScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && mounted) {
           setState(() {
-            _message =
-                'Confirm the pending trip update before leaving.';
+            _message = 'Confirm the pending trip update before leaving.';
           });
         }
       },
@@ -311,26 +307,18 @@ class _TripEditorScreenState extends State<TripEditorScreen> {
                 ),
               if (_loadError != null) ...[
                 const SizedBox(height: 12),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(_loadError!),
-                ),
+                Semantics(liveRegion: true, child: Text(_loadError!)),
               ],
               if (_message != null) ...[
                 const SizedBox(height: 12),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(_message!),
-                ),
+                Semantics(liveRegion: true, child: Text(_message!)),
               ],
               if (_trip != null) ...[
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _title,
                   enabled: _editable,
-                  decoration: const InputDecoration(
-                    labelText: 'Trip title',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Trip title'),
                   validator: (value) {
                     final length = value?.trim().length ?? 0;
 
@@ -353,10 +341,7 @@ class _TripEditorScreenState extends State<TripEditorScreen> {
                       hintText: 'YYYY-MM-DD',
                     ),
                     validator: (value) {
-                      return TripDraft.parseDate(
-                                value?.trim() ?? '',
-                              ) ==
-                              null
+                      return TripDraft.parseDate(value?.trim() ?? '') == null
                           ? 'Enter a valid date as YYYY-MM-DD.'
                           : null;
                     },
@@ -374,10 +359,7 @@ class _TripEditorScreenState extends State<TripEditorScreen> {
                   ),
                   validator: (value) {
                     try {
-                      return TravelerProfile.parseBudget(
-                                value ?? '',
-                              ) ==
-                              null
+                      return TravelerProfile.parseBudget(value ?? '') == null
                           ? 'Enter a budget, including 0 if appropriate.'
                           : null;
                     } on FormatException catch (error) {

@@ -34,8 +34,7 @@ Future<void> main() async {
 
     await telemetry.initialize();
 
-    await FirebaseCrashlytics.instance
-        .setCrashlyticsCollectionEnabled(true);
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
 
     runApp(const CrashlyticsVerificationApp());
   } catch (_) {
@@ -68,9 +67,7 @@ class CrashlyticsVerificationApp extends StatelessWidget {
       title: 'TropicaGuide Crashlytics verification',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF24594B),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF24594B)),
       ),
       home: const CrashlyticsVerificationScreen(),
     );
@@ -158,18 +155,13 @@ class _CrashlyticsVerificationScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Crashlytics verification'),
-      ),
+      appBar: AppBar(title: const Text('Crashlytics verification')),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           const Text(
             'Verification build',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -196,10 +188,7 @@ class _CrashlyticsVerificationScreenState
           ],
           if (_error != null) ...[
             const SizedBox(height: 16),
-            Semantics(
-              liveRegion: true,
-              child: Text(_error!),
-            ),
+            Semantics(liveRegion: true, child: Text(_error!)),
           ],
         ],
       ),

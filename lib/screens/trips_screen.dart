@@ -72,10 +72,7 @@ class _TripsScreenState extends State<TripsScreen> {
     }
   }
 
-  Future<void> _reportFailure(
-    Object error,
-    StackTrace stackTrace,
-  ) async {
+  Future<void> _reportFailure(Object error, StackTrace stackTrace) async {
     try {
       await widget.telemetry?.recordFailure(
         operation: TelemetryOperation.tripCreation,
@@ -188,8 +185,7 @@ class _TripsScreenState extends State<TripsScreen> {
     try {
       await widget.trips.submit(widget.uid, requestId, draft);
 
-      if (widget.telemetry != null &&
-          _reportedCreations.add(requestId)) {
+      if (widget.telemetry != null && _reportedCreations.add(requestId)) {
         unawaited(_reportCreated());
       }
 
@@ -270,9 +266,7 @@ class _TripsScreenState extends State<TripsScreen> {
                   TextFormField(
                     controller: _title,
                     enabled: editable,
-                    decoration: const InputDecoration(
-                      labelText: 'Trip title',
-                    ),
+                    decoration: const InputDecoration(labelText: 'Trip title'),
                     validator: (value) {
                       final length = value?.trim().length ?? 0;
 
@@ -343,10 +337,7 @@ class _TripsScreenState extends State<TripsScreen> {
               ),
             )
           else
-            FilledButton(
-              onPressed: _openForm,
-              child: const Text('New trip'),
-            ),
+            FilledButton(onPressed: _openForm, child: const Text('New trip')),
           if (_message != null) ...[
             const SizedBox(height: 16),
             Semantics(liveRegion: true, child: Text(_message!)),

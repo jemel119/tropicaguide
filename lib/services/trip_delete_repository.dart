@@ -88,10 +88,7 @@ class FirestoreTripDeleteRepository implements TripDeleteRepository {
   String newRequestId(String uid) => _requests(uid).doc().id;
 
   @override
-  Future<TripDeleteCommand?> loadPending(
-    String uid,
-    String tripId,
-  ) async {
+  Future<TripDeleteCommand?> loadPending(String uid, String tripId) async {
     try {
       final snapshot = await _requests(uid)
           .where('tripId', isEqualTo: tripId)
@@ -100,8 +97,7 @@ class FirestoreTripDeleteRepository implements TripDeleteRepository {
           .limit(1)
           .get(const GetOptions(source: Source.server));
 
-      if (snapshot.metadata.isFromCache ||
-          snapshot.metadata.hasPendingWrites) {
+      if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites) {
         throw const TripFailure(
           'Earlier deletion requests could not be confirmed.',
         );
@@ -113,11 +109,7 @@ class FirestoreTripDeleteRepository implements TripDeleteRepository {
 
       final document = snapshot.docs.single;
 
-      return TripDeleteCommand.fromRequest(
-        document.id,
-        uid,
-        document.data(),
-      );
+      return TripDeleteCommand.fromRequest(document.id, uid, document.data());
     } on TripFailure {
       rethrow;
     } on FirebaseException catch (error) {
@@ -149,10 +141,7 @@ class FirestoreTripDeleteRepository implements TripDeleteRepository {
   }
 
   @override
-  Future<void> submit(
-    String uid,
-    TripDeleteCommand command,
-  ) async {
+  Future<void> submit(String uid, TripDeleteCommand command) async {
     final requestRef = _requests(uid).doc(command.id);
     final expected = command.toRequest(uid);
 
@@ -241,9 +230,7 @@ class FirestoreTripDeleteRepository implements TripDeleteRepository {
           'Connect to the internet and retry the same request.',
         );
       case 'aborted':
-        return const TripFailure(
-          'The trip is changing. Please retry.',
-        );
+        return const TripFailure('The trip is changing. Please retry.');
       case 'failed-precondition':
         return const TripFailure(
           'Trip deletion is not ready. '

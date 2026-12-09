@@ -10,15 +10,9 @@ class DeviceRegistrationFailure implements Exception {
 }
 
 abstract class DeviceRegistrationRepository {
-  Future<void> register(
-    String uid,
-    String installationId,
-  );
+  Future<void> register(String uid, String installationId);
 
-  Future<void> unregister(
-    String uid,
-    String installationId,
-  );
+  Future<void> unregister(String uid, String installationId);
 }
 
 class FirestoreDeviceRegistrationRepository
@@ -39,19 +33,12 @@ class FirestoreDeviceRegistrationRepository
     }
   }
 
-  DocumentReference<Map<String, dynamic>> _reference(
-    String installationId,
-  ) {
-    return _firestore
-        .collection('pushInstallations')
-        .doc(installationId);
+  DocumentReference<Map<String, dynamic>> _reference(String installationId) {
+    return _firestore.collection('pushInstallations').doc(installationId);
   }
 
   @override
-  Future<void> register(
-    String uid,
-    String installationId,
-  ) async {
+  Future<void> register(String uid, String installationId) async {
     _validateIdentifiers(uid, installationId);
 
     try {
@@ -85,8 +72,7 @@ class FirestoreDeviceRegistrationRepository
           'installationId': installationId,
           'platform': 'android',
           'enabled': true,
-          'createdAt': existing?['createdAt'] ??
-              FieldValue.serverTimestamp(),
+          'createdAt': existing?['createdAt'] ?? FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
       });
@@ -101,10 +87,7 @@ class FirestoreDeviceRegistrationRepository
   }
 
   @override
-  Future<void> unregister(
-    String uid,
-    String installationId,
-  ) async {
+  Future<void> unregister(String uid, String installationId) async {
     _validateIdentifiers(uid, installationId);
 
     try {

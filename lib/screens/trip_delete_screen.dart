@@ -69,10 +69,7 @@ class _TripDeleteScreenState extends State<TripDeleteScreen> {
         return;
       }
 
-      final trip = await widget.itineraries.load(
-        widget.uid,
-        widget.tripId,
-      );
+      final trip = await widget.itineraries.load(widget.uid, widget.tripId);
 
       if (!mounted) {
         return;
@@ -208,8 +205,7 @@ class _TripDeleteScreenState extends State<TripDeleteScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _message =
-              'Deletion could not be confirmed. Retry the same request.';
+          _message = 'Deletion could not be confirmed. Retry the same request.';
         });
       }
     } finally {
@@ -228,8 +224,7 @@ class _TripDeleteScreenState extends State<TripDeleteScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && mounted) {
           setState(() {
-            _message =
-                'Confirm the pending deletion result before leaving.';
+            _message = 'Confirm the pending deletion result before leaving.';
           });
         }
       },
@@ -246,24 +241,15 @@ class _TripDeleteScreenState extends State<TripDeleteScreen> {
               ),
             if (_loadError != null) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_loadError!),
-              ),
+              Semantics(liveRegion: true, child: Text(_loadError!)),
             ],
             if (_message != null) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_message!),
-              ),
+              Semantics(liveRegion: true, child: Text(_message!)),
             ],
             if (trip != null && !_deleted) ...[
               const SizedBox(height: 16),
-              Text(
-                trip.title,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              Text(trip.title, style: Theme.of(context).textTheme.titleLarge),
               Text('${trip.startDate} to ${trip.endDate}'),
               const SizedBox(height: 16),
               const Text(

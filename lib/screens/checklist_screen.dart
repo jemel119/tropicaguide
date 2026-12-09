@@ -88,8 +88,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _recoveryError =
-              'Earlier checklist requests could not be checked.';
+          _recoveryError = 'Earlier checklist requests could not be checked.';
         });
       }
     } finally {
@@ -119,11 +118,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   }
 
   bool get _canStart {
-    return _ready &&
-        !_checking &&
-        !_busy &&
-        !_editing &&
-        _pending == null;
+    return _ready && !_checking && !_busy && !_editing && _pending == null;
   }
 
   Future<void> _submit(ChecklistCommand command) async {
@@ -152,9 +147,10 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             '${result.addedCount} new checklist items added. '
                 'Existing items were preserved.',
           'saveTemplate' => 'Personal template saved.',
-          'add' => result.addedCount == 0
-              ? 'This checklist item already exists.'
-              : 'Checklist item added.',
+          'add' =>
+            result.addedCount == 0
+                ? 'This checklist item already exists.'
+                : 'Checklist item added.',
           'reset' => 'Completion statuses reset.',
           'restore' => 'Previous completion statuses restored.',
           _ => 'Checklist change confirmed.',
@@ -194,11 +190,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     }
   }
 
-  void _start(
-    String action,
-    Map<String, dynamic> payload, {
-    int? revision,
-  }) {
+  void _start(String action, Map<String, dynamic> payload, {int? revision}) {
     if (!_canStart) {
       return;
     }
@@ -275,11 +267,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     }
 
     if (mounted && title != null) {
-      _start(
-        'saveTemplate',
-        {'title': title},
-        revision: revision,
-      );
+      _start('saveTemplate', {'title': title}, revision: revision);
     }
   }
 
@@ -307,13 +295,10 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     }
 
     if (mounted && selected != null) {
-      _start(
-        'applyPersonalTemplate',
-        {
-          'templateId': selected.id,
-          'templateRevision': selected.revision,
-        },
-      );
+      _start('applyPersonalTemplate', {
+        'templateId': selected.id,
+        'templateRevision': selected.revision,
+      });
     }
   }
 
@@ -383,19 +368,16 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
               onChanged: enabled
                   ? (value) {
                       if (value != null) {
-                        _start(
-                          'setDone',
-                          {'itemId': item.id, 'done': value},
-                          revision: item.revision,
-                        );
+                        _start('setDone', {
+                          'itemId': item.id,
+                          'done': value,
+                        }, revision: item.revision);
                       }
                     }
                   : null,
             ),
             InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Assigned member',
-              ),
+              decoration: const InputDecoration(labelText: 'Assigned member'),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: item.assignedTo,
@@ -415,8 +397,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    if (item.assignedTo != null &&
-                        !assignedMemberExists)
+                    if (item.assignedTo != null && !assignedMemberExists)
                       DropdownMenuItem(
                         value: item.assignedTo,
                         enabled: false,
@@ -425,14 +406,10 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                   ],
                   onChanged: enabled
                       ? (value) {
-                          _start(
-                            'assign',
-                            {
-                              'itemId': item.id,
-                              'assignedTo': value,
-                            },
-                            revision: item.revision,
-                          );
+                          _start('assign', {
+                            'itemId': item.id,
+                            'assignedTo': value,
+                          }, revision: item.revision);
                         }
                       : null,
                 ),
@@ -469,10 +446,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          trip.title,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text(trip.title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         Semantics(
           liveRegion: true,
@@ -493,21 +467,15 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             'Showing saved member information. '
             'Connect before changing assignments or tasks.',
           ),
-        if (!trip.canEdit)
-          const Text('You have view-only access.'),
+        if (!trip.canEdit) const Text('You have view-only access.'),
         if (trip.canEdit) ...[
           const SizedBox(height: 24),
           DropdownButtonFormField<String>(
             initialValue: _templateId,
-            decoration: const InputDecoration(
-              labelText: 'Built-in template',
-            ),
+            decoration: const InputDecoration(labelText: 'Built-in template'),
             items: [
               for (final entry in ChecklistRepository.templates.entries)
-                DropdownMenuItem(
-                  value: entry.key,
-                  child: Text(entry.value),
-                ),
+                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
             ],
             onChanged: enabled
                 ? (value) {
@@ -520,10 +488,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: enabled
-                ? () => _start(
-                    'applyTemplate',
-                    {'templateId': _templateId},
-                  )
+                ? () => _start('applyTemplate', {'templateId': _templateId})
                 : null,
             child: const Text('Apply built-in template'),
           ),
@@ -543,9 +508,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
-            onPressed: enabled && checklist.items.length < 50
-                ? _addItem
-                : null,
+            onPressed: enabled && checklist.items.length < 50 ? _addItem : null,
             icon: const Icon(Icons.add),
             label: const Text('Add checklist item'),
           ),
@@ -620,8 +583,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && mounted) {
           setState(() {
-            _message =
-                'Confirm the pending checklist request before leaving.';
+            _message = 'Confirm the pending checklist request before leaving.';
           });
         }
       },
@@ -642,10 +604,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             ],
             if (_recoveryError != null) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(_recoveryError!),
-              ),
+              Semantics(liveRegion: true, child: Text(_recoveryError!)),
             ],
             if (_pending != null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
@@ -654,10 +613,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                 child: const Text('Retry same request'),
               ),
             ],
-            if (!_ready &&
-                _pending == null &&
-                !_checking &&
-                !_busy) ...[
+            if (!_ready && _pending == null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _recover,
@@ -734,8 +690,7 @@ class _ChecklistTextDialog extends StatefulWidget {
   final String? description;
 
   @override
-  State<_ChecklistTextDialog> createState() =>
-      _ChecklistTextDialogState();
+  State<_ChecklistTextDialog> createState() => _ChecklistTextDialogState();
 }
 
 class _ChecklistTextDialogState extends State<_ChecklistTextDialog> {
@@ -771,9 +726,7 @@ class _ChecklistTextDialogState extends State<_ChecklistTextDialog> {
               TextFormField(
                 controller: _text,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: widget.label,
-                ),
+                decoration: InputDecoration(labelText: widget.label),
                 validator: (value) {
                   final text = value?.trim() ?? '';
 
@@ -793,20 +746,14 @@ class _ChecklistTextDialogState extends State<_ChecklistTextDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: _continue,
-          child: const Text('Continue'),
-        ),
+        FilledButton(onPressed: _continue, child: const Text('Continue')),
       ],
     );
   }
 }
 
 class _PersonalTemplatePicker extends StatefulWidget {
-  const _PersonalTemplatePicker({
-    required this.uid,
-    required this.repository,
-  });
+  const _PersonalTemplatePicker({required this.uid, required this.repository});
 
   final String uid;
   final ChecklistRepository repository;
@@ -893,9 +840,7 @@ class _PersonalTemplatePickerState extends State<_PersonalTemplatePicker> {
                               ? null
                               : () {
                                   Navigator.of(context)
-                                      .pop<PersonalChecklistTemplate>(
-                                        template,
-                                      );
+                                      .pop<PersonalChecklistTemplate>(template);
                                 },
                           child: const Text('Apply this template'),
                         ),

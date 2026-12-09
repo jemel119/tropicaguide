@@ -35,8 +35,7 @@ class FirestoreTripDeletionRecoveryRepository
   final FirebaseFirestore _firestore;
 
   static bool _validId(Object? value) {
-    return value is String &&
-        RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(value);
+    return value is String && RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(value);
   }
 
   @override

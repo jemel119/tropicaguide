@@ -18,8 +18,7 @@ class PlanningOptionsScreen extends StatefulWidget {
   final DiscoveryRepository? repository;
 
   @override
-  State<PlanningOptionsScreen> createState() =>
-      _PlanningOptionsScreenState();
+  State<PlanningOptionsScreen> createState() => _PlanningOptionsScreenState();
 }
 
 class _PlanningOptionsScreenState extends State<PlanningOptionsScreen> {
@@ -154,9 +153,7 @@ class _PlanningOptionsScreenState extends State<PlanningOptionsScreen> {
       return;
     }
 
-    final currentIds = _feed!.activities
-        .map((activity) => activity.id)
-        .toSet();
+    final currentIds = _feed!.activities.map((activity) => activity.id).toSet();
 
     final costOverrides = <String, int>{};
 
@@ -165,15 +162,10 @@ class _PlanningOptionsScreenState extends State<PlanningOptionsScreen> {
         continue;
       }
 
-      costOverrides[entry.key] =
-          TravelerProfile.parseBudget(entry.value.text)!;
+      costOverrides[entry.key] = TravelerProfile.parseBudget(entry.value.text)!;
     }
 
-    final selectedIds = {
-      ..._required,
-      ..._unavailable,
-      ...costOverrides.keys,
-    };
+    final selectedIds = {..._required, ..._unavailable, ...costOverrides.keys};
 
     if (selectedIds.any((id) => !currentIds.contains(id))) {
       setState(() {
@@ -331,8 +323,7 @@ class _PlanningOptionsScreenState extends State<PlanningOptionsScreen> {
             if (feed != null && feed.activities.isEmpty)
               const Text('No activities are available in the catalog.'),
             if (feed != null)
-              for (final activity in feed.activities)
-                _activity(activity),
+              for (final activity in feed.activities) _activity(activity),
             if (_message != null) ...[
               const SizedBox(height: 12),
               Semantics(liveRegion: true, child: Text(_message!)),

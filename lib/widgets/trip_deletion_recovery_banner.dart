@@ -88,9 +88,7 @@ class _TripDeletionRecoveryBannerState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Unfinished trip deletions could not be checked.',
-                  ),
+                  const Text('Unfinished trip deletions could not be checked.'),
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: _retry,
@@ -177,10 +175,7 @@ class _TripDeletionRecoveryBannerState
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(_error!),
-                  ),
+                  Semantics(liveRegion: true, child: Text(_error!)),
                 ],
               ],
             ),

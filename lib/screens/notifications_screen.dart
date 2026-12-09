@@ -58,9 +58,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed &&
-        !_busy &&
-        !_checkingPermission) {
+    if (state == AppLifecycleState.resumed && !_busy && !_checkingPermission) {
       unawaited(_checkPermission());
     }
   }
@@ -132,9 +130,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     }
   }
 
-  Future<void> _runOperation(
-    Future<void> Function() operation,
-  ) async {
+  Future<void> _runOperation(Future<void> Function() operation) async {
     if (!_canOperate) {
       return;
     }
@@ -172,10 +168,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       return;
     }
 
-    await widget.registrations.register(
-      widget.uid,
-      installationId,
-    );
+    await widget.registrations.register(widget.uid, installationId);
   }
 
   Future<void> _enableNotifications() {
@@ -268,10 +261,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
 
   Future<void> _markRead(InboxNotification notification) {
     return _runOperation(() async {
-      await widget.inbox.markRead(
-        widget.uid,
-        notification.id,
-      );
+      await widget.inbox.markRead(widget.uid, notification.id);
 
       if (mounted) {
         setState(() => _message = 'Notification marked as read.');
@@ -283,10 +273,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     return _runOperation(() async {
       if (!notification.isRead) {
         try {
-          await widget.inbox.markRead(
-            widget.uid,
-            notification.id,
-          );
+          await widget.inbox.markRead(widget.uid, notification.id);
         } catch (error) {
           if (mounted) {
             setState(() => _error = _failureMessage(error));
@@ -324,8 +311,8 @@ class _NotificationsScreenState extends State<NotificationsScreen>
             Text(_permissionLabel()),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: _canOperate &&
-                      _permission != PushPermission.deniedPermanently
+              onPressed:
+                  _canOperate && _permission != PushPermission.deniedPermanently
                   ? _enableNotifications
                   : null,
               child: const Text('Enable notifications on this device'),
@@ -346,15 +333,11 @@ class _NotificationsScreenState extends State<NotificationsScreen>
             ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: _canOperate
-                  ? _subscribeToAtlantaUpdates
-                  : null,
+              onPressed: _canOperate ? _subscribeToAtlantaUpdates : null,
               child: const Text('Subscribe to Atlanta updates'),
             ),
             TextButton(
-              onPressed: _canOperate
-                  ? _unsubscribeFromAtlantaUpdates
-                  : null,
+              onPressed: _canOperate ? _unsubscribeFromAtlantaUpdates : null,
               child: const Text('Unsubscribe from Atlanta updates'),
             ),
           ],
@@ -404,9 +387,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
             ),
             if (!notification.isRead)
               TextButton(
-                onPressed: _canOperate
-                    ? () => _markRead(notification)
-                    : null,
+                onPressed: _canOperate ? () => _markRead(notification) : null,
                 child: const Text('Mark as read'),
               ),
           ],
@@ -481,17 +462,11 @@ class _NotificationsScreenState extends State<NotificationsScreen>
             ),
           if (_message != null) ...[
             const SizedBox(height: 12),
-            Semantics(
-              liveRegion: true,
-              child: Text(_message!),
-            ),
+            Semantics(liveRegion: true, child: Text(_message!)),
           ],
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Semantics(
-              liveRegion: true,
-              child: Text(_error!),
-            ),
+            Semantics(liveRegion: true, child: Text(_error!)),
           ],
           const SizedBox(height: 12),
           _permissionControls(),

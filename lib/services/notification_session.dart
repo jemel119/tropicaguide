@@ -57,7 +57,8 @@ class NotificationSession {
     required this.push,
     required this.registrations,
     NotificationRegistrationStore? store,
-  }) : _store = store ??
+  }) : _store =
+           store ??
            SharedPreferencesNotificationRegistrationStore(
              SharedPreferencesAsync(),
            );
@@ -111,9 +112,7 @@ class NotificationSession {
           unawaited(_synchronizeInBackground(installationId));
         },
         onError: (Object error, StackTrace stackTrace) {
-          debugPrint(
-            'TropicaGuide notification registration refresh failed.',
-          );
+          debugPrint('TropicaGuide notification registration refresh failed.');
         },
       );
 
@@ -122,9 +121,7 @@ class NotificationSession {
           unawaited(_removeInBackground(installationId));
         },
         onError: (Object error, StackTrace stackTrace) {
-          debugPrint(
-            'TropicaGuide notification unregistration update failed.',
-          );
+          debugPrint('TropicaGuide notification unregistration update failed.');
         },
       );
 
@@ -142,9 +139,7 @@ class NotificationSession {
 
       await _enqueue(_registerAndPersist);
     } catch (_) {
-      debugPrint(
-        'TropicaGuide notification session could not be restored.',
-      );
+      debugPrint('TropicaGuide notification session could not be restored.');
     }
   }
 
@@ -168,9 +163,7 @@ class NotificationSession {
         await _persistRegistration(installationId);
       });
     } catch (_) {
-      debugPrint(
-        'TropicaGuide refreshed registration could not be saved.',
-      );
+      debugPrint('TropicaGuide refreshed registration could not be saved.');
     }
   }
 
@@ -197,9 +190,7 @@ class NotificationSession {
         await _store.write(uid, savedIds);
       });
     } catch (_) {
-      debugPrint(
-        'TropicaGuide inactive registration could not be removed.',
-      );
+      debugPrint('TropicaGuide inactive registration could not be removed.');
     }
   }
 
@@ -264,9 +255,7 @@ class NotificationSession {
     });
   }
 
-  Future<void> signOut(
-    Future<void> Function() performSignOut,
-  ) async {
+  Future<void> signOut(Future<void> Function() performSignOut) async {
     if (_disposed || _signingOut) {
       throw const AuthFailure(
         'Sign-out is already running or the account has changed.',

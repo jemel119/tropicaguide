@@ -28,8 +28,7 @@ class FirebaseAppConfiguration extends AppConfiguration {
   StreamSubscription<RemoteConfigUpdate>? _subscription;
   Future<void>? _initialization;
 
-  bool _planComparisonVisible =
-      AppConfiguration.defaultPlanComparisonVisible;
+  bool _planComparisonVisible = AppConfiguration.defaultPlanComparisonVisible;
   Color _seedColor = AppConfiguration.defaultSeedColor;
 
   bool _configured = false;
@@ -71,8 +70,7 @@ class FirebaseAppConfiguration extends AppConfiguration {
       );
 
       await _remoteConfig.setDefaults({
-        'show_plan_comparison':
-            AppConfiguration.defaultPlanComparisonVisible,
+        'show_plan_comparison': AppConfiguration.defaultPlanComparisonVisible,
         'theme_seed_color': '#24594B',
       });
 
@@ -181,9 +179,7 @@ class FirebaseAppConfiguration extends AppConfiguration {
         .trim()
         .toLowerCase();
 
-    final colorValue = _remoteConfig
-        .getString('theme_seed_color')
-        .trim();
+    final colorValue = _remoteConfig.getString('theme_seed_color').trim();
 
     var invalidValue = false;
 
@@ -193,8 +189,7 @@ class FirebaseAppConfiguration extends AppConfiguration {
       case 'false':
         _planComparisonVisible = false;
       default:
-        _planComparisonVisible =
-            AppConfiguration.defaultPlanComparisonVisible;
+        _planComparisonVisible = AppConfiguration.defaultPlanComparisonVisible;
         invalidValue = true;
     }
 
@@ -207,8 +202,7 @@ class FirebaseAppConfiguration extends AppConfiguration {
     }
 
     if (invalidValue) {
-      _error =
-          'An invalid remote setting was replaced with its app default.';
+      _error = 'An invalid remote setting was replaced with its app default.';
     }
   }
 
