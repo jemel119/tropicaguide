@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isTripMember(tripId) {
+      return request.auth != null
+        && request.auth.uid in firestore.get(
+          /databases/(default)/documents/trips/$(tripId)
+        ).data.memberIds;
+    }
+
+    function canEditTrip(tripId) {
+      return isTripMember(tripId)
+        && firestore.get(
+          /databases/(default)/documents/trips/$(tripId)/members/$(request.auth.uid)
+        ).data.invitationStatus == 'accepted'
+        && firestore.get(
+          /databases/(default)/documents/trips/$(tripId)/members/$(request.auth.uid)
+        ).data.role in ['owner', 'editor'];
+    }
+
+    function validImage() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in [
+          'image/jpeg', 'image/png', 'image/webp'
+        ]
+        && request.resource.metadata.ownerUid == request.auth.uid;
+    }
+
+    match /users/{uid}/profile/avatar {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validImage();
+      allow delete: if isOwner(uid);
+    }
+
+    match /trips/{tripId}/media/cover {
+      allow read: if isTripMember(tripId);
+      allow create, update: if canEditTrip(tripId) && validImage();
+      allow delete: if canEditTrip(tripId);
+    }
+
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
