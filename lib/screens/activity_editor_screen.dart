@@ -203,7 +203,10 @@ class _ActivityEditorScreenState extends State<ActivityEditorScreen> {
           children: [
             const Text(
               'Times use America/New_York. '
-              'Costs are your planning estimates.',
+              'Costs are your planning estimates. The server checks travel '
+              'time between consecutive activities. Catalog locations use '
+              'simulated walking estimates. Custom or missing locations '
+              'use a 15-minute buffer. These are not verified routes.',
             ),
             if (!editing) ...[
               const SizedBox(height: 16),

@@ -1,14 +1,6 @@
 const { createHash } = require("node:crypto");
 const { FieldValue } = require("firebase-admin/firestore");
 
-const INTERESTS = [
-  "Food",
-  "Culture",
-  "Nature",
-  "Shopping",
-  "Entertainment",
-];
-
 function calendarDate(value) {
   if (
     typeof value !== "string" ||
@@ -90,34 +82,6 @@ function requestError(data, uid) {
   return null;
 }
 
-function sharedPreferences(data) {
-  if (!data || data.sharePlanningPreferences !== true) {
-    return null;
-  }
-
-  const valid =
-    Array.isArray(data.interests) &&
-    data.interests.every((value) => INTERESTS.includes(value)) &&
-    typeof data.requiresStepFree === "boolean" &&
-    (
-      data.dailyBudgetCents === null ||
-      (
-        Number.isSafeInteger(data.dailyBudgetCents) &&
-        data.dailyBudgetCents >= 0
-      )
-    );
-
-  if (!valid) {
-    return null;
-  }
-
-  return {
-    interests: [...new Set(data.interests)],
-    dailyBudgetCents: data.dailyBudgetCents,
-    requiresStepFree: data.requiresStepFree,
-  };
-}
-
 async function processCreateTrip(db, uid, requestId) {
   const requestRef = db.doc(
     `users/${uid}/tripRequests/${requestId}`,
@@ -159,10 +123,6 @@ async function processCreateTrip(db, uid, requestId) {
 
     const existingTrip = await transaction.get(tripRef);
 
-    const preferences = await transaction.get(
-      db.doc(`users/${uid}/private/preferences`),
-    );
-
     if (existingTrip.exists) {
       const message =
         "This request conflicts with an existing trip.";
@@ -201,9 +161,7 @@ async function processCreateTrip(db, uid, requestId) {
       {
         role: "owner",
         invitationStatus: "accepted",
-        planningPreferences: sharedPreferences(
-          preferences.data(),
-        ),
+        planningPreferences: null,
         joinedAt: FieldValue.serverTimestamp(),
       },
     );

@@ -1,6 +1,11 @@
 const { createHash } = require("node:crypto");
 const { FieldValue } = require("firebase-admin/firestore");
 
+const {
+  scheduleIssues,
+  introducedScheduleError,
+} = require("./itinerary_schedule");
+
 const MAX_STOPS = 8;
 
 function validId(value) {
@@ -71,7 +76,8 @@ function validateStop(input, trip) {
     return "The activity must finish by midnight.";
   }
 
-  if (!Number.isSafeInteger(input.costCents) || input.costCents < 0) {
+  if (!Number.isSafeInteger(input.costCents) ||
+      input.costCents < 0) {
     return "Enter a valid nonnegative activity cost.";
   }
 
@@ -80,8 +86,10 @@ function validateStop(input, trip) {
 
 function overlaps(first, second) {
   return first.date === second.date &&
-    first.startMinute < second.startMinute + second.durationMinutes &&
-    second.startMinute < first.startMinute + first.durationMinutes;
+    first.startMinute <
+      second.startMinute + second.durationMinutes &&
+    second.startMinute <
+      first.startMinute + first.durationMinutes;
 }
 
 async function processItineraryRequest(db, uid, requestId) {
@@ -112,7 +120,10 @@ async function processItineraryRequest(db, uid, requestId) {
         completedAt: FieldValue.serverTimestamp(),
       });
 
-      return { status: "rejected", error: message };
+      return {
+        status: "rejected",
+        error: message,
+      };
     }
 
     if (request.schemaVersion !== 1 ||
@@ -120,11 +131,13 @@ async function processItineraryRequest(db, uid, requestId) {
         !validId(request.tripId) ||
         !Number.isSafeInteger(request.expectedRevision) ||
         request.expectedRevision < 1 ||
-        !["add", "update", "remove", "reorder"].includes(request.action)) {
+        !["add", "update", "remove", "reorder"]
+          .includes(request.action)) {
       return reject("This itinerary request is invalid.");
     }
 
     const tripRef = db.doc(`trips/${request.tripId}`);
+
     const tripSnapshot = await transaction.get(tripRef);
     const memberSnapshot = await transaction.get(
       tripRef.collection("members").doc(uid),
@@ -139,7 +152,9 @@ async function processItineraryRequest(db, uid, requestId) {
         !memberSnapshot.exists ||
         member.invitationStatus !== "accepted" ||
         !["owner", "editor"].includes(member.role)) {
-      return reject("You do not have permission to edit this trip.");
+      return reject(
+        "You do not have permission to edit this trip.",
+      );
     }
 
     if (!Number.isSafeInteger(trip.revision) ||
@@ -147,8 +162,11 @@ async function processItineraryRequest(db, uid, requestId) {
         !Array.isArray(trip.orderedStopIds) ||
         trip.orderedStopIds.length > MAX_STOPS ||
         trip.orderedStopIds.some((id) => !validId(id)) ||
-        new Set(trip.orderedStopIds).size !== trip.orderedStopIds.length) {
-      return reject("The itinerary needs to be reloaded before editing.");
+        new Set(trip.orderedStopIds).size !==
+          trip.orderedStopIds.length) {
+      return reject(
+        "The itinerary needs to be reloaded before editing.",
+      );
     }
 
     if (trip.revision !== request.expectedRevision) {
@@ -170,7 +188,9 @@ async function processItineraryRequest(db, uid, requestId) {
 
     if (stops.size !== trip.orderedStopIds.length ||
         trip.orderedStopIds.some((id) => !stops.has(id))) {
-      return reject("The itinerary needs to be reloaded before editing.");
+      return reject(
+        "The itinerary needs to be reloaded before editing.",
+      );
     }
 
     for (const stop of stops.values()) {
@@ -187,7 +207,9 @@ async function processItineraryRequest(db, uid, requestId) {
           !Number.isSafeInteger(stop.revision) ||
           stop.revision < 1 ||
           stop.revision >= Number.MAX_SAFE_INTEGER) {
-        return reject("An existing activity contains invalid data.");
+        return reject(
+          "An existing activity contains invalid data.",
+        );
       }
     }
 
@@ -195,7 +217,8 @@ async function processItineraryRequest(db, uid, requestId) {
     let changedStopId = null;
     let stopWrite = null;
 
-    if (request.action === "add" || request.action === "update") {
+    if (request.action === "add" ||
+        request.action === "update") {
       const payloadKeys = request.action === "add"
         ? ["stop"]
         : ["stopId", "stop"];
@@ -213,7 +236,9 @@ async function processItineraryRequest(db, uid, requestId) {
 
       if (request.action === "add") {
         if (stops.size >= MAX_STOPS) {
-          return reject("The pilot supports up to eight itinerary activities.");
+          return reject(
+            "The pilot supports up to eight itinerary activities.",
+          );
         }
 
         changedStopId = createHash("sha256")
@@ -221,20 +246,26 @@ async function processItineraryRequest(db, uid, requestId) {
           .digest("hex");
 
         if (stops.has(changedStopId)) {
-          return reject("This activity request conflicts with an existing stop.");
+          return reject(
+            "This activity request conflicts with an existing stop.",
+          );
         }
 
         orderedStopIds.push(changedStopId);
       } else {
         changedStopId = request.payload.stopId;
 
-        if (!validId(changedStopId) || !stops.has(changedStopId)) {
-          return reject("This activity no longer exists. Reload the trip.");
+        if (!validId(changedStopId) ||
+            !stops.has(changedStopId)) {
+          return reject(
+            "This activity no longer exists. Reload the trip.",
+          );
         }
       }
 
       for (const [id, existing] of stops) {
-        if (id !== changedStopId && overlaps(input, existing)) {
+        if (id !== changedStopId &&
+            overlaps(input, existing)) {
           return reject(
             "This activity overlaps another activity on the same date.",
           );
@@ -257,15 +288,21 @@ async function processItineraryRequest(db, uid, requestId) {
       if (!hasExactKeys(request.payload, ["stopId"]) ||
           !validId(request.payload.stopId) ||
           !stops.has(request.payload.stopId)) {
-        return reject("This activity no longer exists. Reload the trip.");
+        return reject(
+          "This activity no longer exists. Reload the trip.",
+        );
       }
 
       changedStopId = request.payload.stopId;
+
       orderedStopIds = orderedStopIds.filter(
         (id) => id !== changedStopId,
       );
     } else {
-      if (!hasExactKeys(request.payload, ["orderedStopIds"])) {
+      if (!hasExactKeys(
+        request.payload,
+        ["orderedStopIds"],
+      )) {
         return reject("The activity order is invalid.");
       }
 
@@ -274,16 +311,80 @@ async function processItineraryRequest(db, uid, requestId) {
       if (!Array.isArray(proposed) ||
           proposed.length !== stops.size ||
           new Set(proposed).size !== stops.size ||
-          proposed.some((id) => !validId(id) || !stops.has(id))) {
-        return reject("The new order must include every activity exactly once.");
+          proposed.some(
+            (id) => !validId(id) || !stops.has(id),
+          )) {
+        return reject(
+          "The new order must include every activity exactly once.",
+        );
       }
 
       orderedStopIds = [...proposed];
     }
 
+    const proposedStops = new Map(stops);
+
+    if (stopWrite) {
+      proposedStops.set(changedStopId, stopWrite);
+    } else if (request.action === "remove") {
+      proposedStops.delete(changedStopId);
+    }
+
+    const activityIds = [...new Set([
+      ...[...stops.values()].map(
+        (stop) => stop.activityId,
+      ),
+      ...[...proposedStops.values()].map(
+        (stop) => stop.activityId,
+      ),
+    ])];
+
+    const catalog = new Map();
+
+    for (const activityId of activityIds) {
+      const activitySnapshot = await transaction.get(
+        db.doc(`activities/${activityId}`),
+      );
+
+      if (activitySnapshot.exists) {
+        catalog.set(
+          activityId,
+          activitySnapshot.data(),
+        );
+      }
+    }
+
+    if (stopWrite &&
+        catalog.has(stopWrite.activityId)) {
+      const activity = catalog.get(stopWrite.activityId);
+
+      if (activity.destinationId !== "atlanta" ||
+          activity.available !== true) {
+        return reject(
+          "This catalog activity is unavailable. Choose another activity.",
+        );
+      }
+    }
+
+    const scheduleError = introducedScheduleError(
+      stops,
+      proposedStops,
+      catalog,
+    );
+
+    if (scheduleError) {
+      return reject(scheduleError);
+    }
+
+    const remainingScheduleIssues = scheduleIssues(
+      proposedStops,
+      catalog,
+    );
+
     // All transaction reads finish before any successful change is written.
     if (stopWrite) {
-      const stopRef = tripRef.collection("stops").doc(changedStopId);
+      const stopRef = tripRef.collection("stops")
+        .doc(changedStopId);
 
       if (request.action === "add") {
         transaction.create(stopRef, {
@@ -304,6 +405,9 @@ async function processItineraryRequest(db, uid, requestId) {
     transaction.update(tripRef, {
       orderedStopIds,
       revision,
+      travelBufferPolicy: "simulated_walking_v1",
+      travelBufferWarningCount:
+        remainingScheduleIssues.length,
       updatedAt: FieldValue.serverTimestamp(),
     });
 

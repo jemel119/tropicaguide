@@ -2,34 +2,69 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
 const { getStorage } = require("firebase-admin/storage");
+
 const {
   onDocumentCreated,
   onDocumentUpdated,
+  onDocumentWritten,
 } = require("firebase-functions/v2/firestore");
-const { onObjectFinalized } = require("firebase-functions/v2/storage");
 
-const { processCreateTrip } = require("./trip_commands");
-const { processTripUpdateRequest } = require("./trip_update_commands");
-const { processTripDeleteRequest } = require("./trip_delete_commands");
-const { processTripCoverFinalized } = require("./trip_media_commands");
-const { processItineraryRequest } = require("./itinerary_commands");
+const {
+  onObjectFinalized,
+} = require("firebase-functions/v2/storage");
+
+const {
+  processCreateTrip,
+} = require("./trip_commands");
+
+const {
+  processTripUpdateRequest,
+} = require("./trip_update_commands");
+
+const {
+  processTripDeleteRequest,
+} = require("./trip_delete_commands");
+
+const {
+  processTripCoverFinalized,
+} = require("./trip_media_commands");
+
+const {
+  processItineraryRequest,
+} = require("./itinerary_commands");
+
 const {
   processCollaborationRequest,
 } = require("./collaboration_commands");
-const { processPackingRequest } = require("./packing_commands");
-const { processChecklistRequest } = require("./checklist_commands");
+
+const {
+  processPackingRequest,
+} = require("./packing_commands");
+
+const {
+  processChecklistRequest,
+} = require("./checklist_commands");
+
 const {
   processRecommendationRequest,
 } = require("./recommendation_commands");
+
 const {
   processRecommendationApplyRequest,
 } = require("./recommendation_apply_commands");
+
 const {
   processRequestNotifications,
 } = require("./notification_commands");
+
 const {
   processInboxNotification,
 } = require("./notification_delivery");
+
+const {
+  processPreferenceChange,
+  deleteOlderComparisons,
+} = require("./planning_privacy");
 
 initializeApp();
 
@@ -287,6 +322,57 @@ exports.deliverInboxNotification = onDocumentCreated(
       getMessaging(),
       event.params.uid,
       event.params.notificationId,
+    );
+  },
+);
+
+exports.synchronizePlanningPrivacy = onDocumentWritten(
+  {
+    ...options,
+    document: "users/{uid}/private/preferences",
+    timeoutSeconds: 540,
+    concurrency: 1,
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    await processPreferenceChange(
+      getFirestore(),
+      event.params.uid,
+    );
+  },
+);
+
+exports.cleanupRemovedMemberComparisons = onDocumentUpdated(
+  {
+    ...options,
+    document: "trips/{tripId}",
+    timeoutSeconds: 540,
+    concurrency: 1,
+  },
+  async (event) => {
+    if (!event.data) {
+      return;
+    }
+
+    const before = event.data.before.data();
+    const after = event.data.after.data();
+
+    if (after?.status === "deleting" ||
+        !Array.isArray(before?.memberIds) ||
+        !Array.isArray(after?.memberIds) ||
+        !before.memberIds.some(
+          (uid) => !after.memberIds.includes(uid),
+        )) {
+      return;
+    }
+
+    await deleteOlderComparisons(
+      getFirestore(),
+      event.params.tripId,
+      after.revision,
     );
   },
 );
