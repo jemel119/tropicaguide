@@ -531,6 +531,33 @@ service cloud.firestore {
         && canEditTrip(request.resource.data.tripId);
     }
 
+    match /users/{uid}/tripDeleteRequests/{requestId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && validId(requestId)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && validId(request.resource.data.tripId)
+        && request.resource.data.expectedRevision is int
+        && request.resource.data.expectedRevision >= 1
+        && request.resource.data.expectedRevision < 9007199254740991
+        && request.resource.data.action == 'delete'
+        && request.resource.data.payload is map
+        && request.resource.data.payload.keys().size() == 0
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && canManageTrip(request.resource.data.tripId);
+    }
+
     match /users/{uid}/itineraryRequests/{requestId} {
       allow read: if isOwner(uid);
 

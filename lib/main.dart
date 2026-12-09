@@ -11,6 +11,7 @@ import 'screens/invitations_screen.dart';
 import 'screens/itinerary_screen.dart';
 import 'screens/packing_screen.dart';
 import 'screens/recommendations_screen.dart';
+import 'screens/trip_delete_screen.dart';
 import 'screens/trip_editor_screen.dart';
 import 'screens/trip_members_screen.dart';
 import 'screens/trips_screen.dart';
@@ -22,6 +23,7 @@ import 'services/packing_repository.dart';
 import 'services/profile_repository.dart';
 import 'services/recommendation_apply_repository.dart';
 import 'services/recommendation_repository.dart';
+import 'services/trip_delete_repository.dart';
 import 'services/trip_repository.dart';
 import 'services/trip_update_repository.dart';
 
@@ -50,6 +52,7 @@ Future<void> main() async {
         recommendationApplications:
             FirestoreRecommendationApplyRepository(firestore),
         tripUpdates: FirestoreTripUpdateRepository(firestore),
+        tripDeletions: FirestoreTripDeleteRepository(firestore),
       ),
     );
   } catch (_) {
@@ -70,6 +73,7 @@ class TropicaGuideApp extends StatelessWidget {
     this.recommendations,
     this.recommendationApplications,
     this.tripUpdates,
+    this.tripDeletions,
   });
 
   final AuthService auth;
@@ -82,6 +86,7 @@ class TropicaGuideApp extends StatelessWidget {
   final RecommendationRepository? recommendations;
   final RecommendationApplyRepository? recommendationApplications;
   final TripUpdateRepository? tripUpdates;
+  final TripDeleteRepository? tripDeletions;
 
   @override
   Widget build(BuildContext context) {
@@ -140,6 +145,7 @@ class TropicaGuideApp extends StatelessWidget {
             recommendations: recommendations,
             recommendationApplications: recommendationApplications,
             tripUpdates: tripUpdates,
+            tripDeletions: tripDeletions,
             user: user,
           );
         },
@@ -162,6 +168,7 @@ class SignedInHome extends StatefulWidget {
     this.recommendations,
     this.recommendationApplications,
     this.tripUpdates,
+    this.tripDeletions,
   });
 
   final AuthService auth;
@@ -174,6 +181,7 @@ class SignedInHome extends StatefulWidget {
   final RecommendationRepository? recommendations;
   final RecommendationApplyRepository? recommendationApplications;
   final TripUpdateRepository? tripUpdates;
+  final TripDeleteRepository? tripDeletions;
   final AuthUser user;
 
   @override
@@ -191,6 +199,7 @@ class _SignedInHomeState extends State<SignedInHome> {
     final recommendations = widget.recommendations;
     final applications = widget.recommendationApplications;
     final tripUpdates = widget.tripUpdates;
+    final tripDeletions = widget.tripDeletions;
 
     if (itineraries == null) {
       return;
@@ -254,6 +263,14 @@ class _SignedInHomeState extends State<SignedInHome> {
                         Navigator.pop(context, 'recommendations');
                       },
                     ),
+                  if (tripDeletions != null)
+                    ListTile(
+                      leading: const Icon(Icons.delete_outline),
+                      title: const Text('Delete trip'),
+                      onTap: () {
+                        Navigator.pop(context, 'delete');
+                      },
+                    ),
                 ],
               ),
             ),
@@ -273,6 +290,17 @@ class _SignedInHomeState extends State<SignedInHome> {
             uid: widget.user.uid,
             tripId: tripId,
             updates: tripUpdates,
+            itineraries: itineraries,
+          ),
+        ),
+      );
+    } else if (destination == 'delete' && tripDeletions != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (context) => TripDeleteScreen(
+            uid: widget.user.uid,
+            tripId: tripId,
+            deletions: tripDeletions,
             itineraries: itineraries,
           ),
         ),
