@@ -330,6 +330,58 @@ service cloud.firestore {
       );
     }
 
+    function validRecommendationPayload(payload) {
+      return payload is map
+        && payload.keys().hasAll(['mode'])
+        && payload.keys().hasOnly([
+          'mode', 'startMinute', 'endMinute',
+          'requiredActivityIds', 'unavailableActivityIds',
+          'costOverridesCents'
+        ])
+        && payload.mode == 'simulated'
+        && (
+          !('startMinute' in payload)
+          || (
+            payload.startMinute is int
+            && payload.startMinute >= 0
+            && payload.startMinute < 1440
+          )
+        )
+        && (
+          !('endMinute' in payload)
+          || (
+            payload.endMinute is int
+            && payload.endMinute > 0
+            && payload.endMinute <= 1440
+          )
+        )
+        && (
+          !('requiredActivityIds' in payload)
+          || (
+            payload.requiredActivityIds is list
+            && payload.requiredActivityIds.size() <= 8
+            && payload.requiredActivityIds.size()
+              == payload.requiredActivityIds.toSet().size()
+          )
+        )
+        && (
+          !('unavailableActivityIds' in payload)
+          || (
+            payload.unavailableActivityIds is list
+            && payload.unavailableActivityIds.size() <= 12
+            && payload.unavailableActivityIds.size()
+              == payload.unavailableActivityIds.toSet().size()
+          )
+        )
+        && (
+          !('costOverridesCents' in payload)
+          || (
+            payload.costOverridesCents is map
+            && payload.costOverridesCents.size() <= 12
+          )
+        );
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid);
 
@@ -537,6 +589,32 @@ service cloud.firestore {
         && canEditTrip(request.resource.data.tripId);
     }
 
+    match /users/{uid}/recommendationRequests/{requestId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && validId(requestId)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && validId(request.resource.data.tripId)
+        && request.resource.data.expectedRevision is int
+        && request.resource.data.expectedRevision >= 1
+        && request.resource.data.expectedRevision < 9007199254740991
+        && request.resource.data.action == 'generate'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && validRecommendationPayload(request.resource.data.payload)
+        && canEditTrip(request.resource.data.tripId);
+    }
+
     match /trips/{tripId} {
       allow read: if request.auth != null
         && request.auth.uid in resource.data.memberIds;
@@ -566,6 +644,10 @@ service cloud.firestore {
       }
 
       match /checklistResets/{resetId} {
+        allow read: if isTripMember(tripId);
+      }
+
+      match /recommendations/{recommendationId} {
         allow read: if isTripMember(tripId);
       }
     }
