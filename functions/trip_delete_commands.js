@@ -1,4 +1,5 @@
 const { FieldValue } = require("firebase-admin/firestore");
+const { getStorage } = require("firebase-admin/storage");
 
 function validId(value) {
   return typeof value === "string" &&
@@ -53,7 +54,24 @@ async function deleteInvitations(db, tripId) {
   }
 }
 
-async function processTripDeleteRequest(db, uid, requestId) {
+async function deleteTripCover(tripId, storageBucket) {
+  if (!validId(tripId)) {
+    throw new Error("The trip image cleanup path is invalid.");
+  }
+
+  const bucket = storageBucket ?? getStorage().bucket();
+
+  await bucket.file(`trips/${tripId}/media/cover`).delete({
+    ignoreNotFound: true,
+  });
+}
+
+async function processTripDeleteRequest(
+  db,
+  uid,
+  requestId,
+  storageBucket,
+) {
   const requestRef = db.doc(
     `users/${uid}/tripDeleteRequests/${requestId}`,
   );
@@ -170,6 +188,9 @@ async function processTripDeleteRequest(db, uid, requestId) {
   // Historical declined or revoked invitations may belong to accounts
   // that no longer have a membership document.
   await deleteInvitations(db, preparation.tripId);
+
+  // Storage cleanup must succeed before the request is marked complete.
+  await deleteTripCover(preparation.tripId, storageBucket);
 
   // Failed cleanup leaves the external request ledger available for retry.
   await db.recursiveDelete(
