@@ -10,6 +10,7 @@ import 'screens/checklist_screen.dart';
 import 'screens/invitations_screen.dart';
 import 'screens/itinerary_screen.dart';
 import 'screens/packing_screen.dart';
+import 'screens/recommendations_screen.dart';
 import 'screens/trip_members_screen.dart';
 import 'screens/trips_screen.dart';
 import 'services/auth_service.dart';
@@ -18,6 +19,8 @@ import 'services/collaboration_repository.dart';
 import 'services/itinerary_repository.dart';
 import 'services/packing_repository.dart';
 import 'services/profile_repository.dart';
+import 'services/recommendation_apply_repository.dart';
+import 'services/recommendation_repository.dart';
 import 'services/trip_repository.dart';
 
 Future<void> main() async {
@@ -41,6 +44,9 @@ Future<void> main() async {
         collaboration: FirestoreCollaborationRepository(firestore),
         packing: FirestorePackingRepository(firestore),
         checklists: FirestoreChecklistRepository(firestore),
+        recommendations: FirestoreRecommendationRepository(firestore),
+        recommendationApplications:
+            FirestoreRecommendationApplyRepository(firestore),
       ),
     );
   } catch (_) {
@@ -58,6 +64,8 @@ class TropicaGuideApp extends StatelessWidget {
     this.collaboration,
     this.packing,
     this.checklists,
+    this.recommendations,
+    this.recommendationApplications,
   });
 
   final AuthService auth;
@@ -67,6 +75,8 @@ class TropicaGuideApp extends StatelessWidget {
   final CollaborationRepository? collaboration;
   final PackingRepository? packing;
   final ChecklistRepository? checklists;
+  final RecommendationRepository? recommendations;
+  final RecommendationApplyRepository? recommendationApplications;
 
   @override
   Widget build(BuildContext context) {
@@ -122,6 +132,8 @@ class TropicaGuideApp extends StatelessWidget {
             collaboration: collaboration,
             packing: packing,
             checklists: checklists,
+            recommendations: recommendations,
+            recommendationApplications: recommendationApplications,
             user: user,
           );
         },
@@ -141,6 +153,8 @@ class SignedInHome extends StatefulWidget {
     this.collaboration,
     this.packing,
     this.checklists,
+    this.recommendations,
+    this.recommendationApplications,
   });
 
   final AuthService auth;
@@ -150,6 +164,8 @@ class SignedInHome extends StatefulWidget {
   final CollaborationRepository? collaboration;
   final PackingRepository? packing;
   final ChecklistRepository? checklists;
+  final RecommendationRepository? recommendations;
+  final RecommendationApplyRepository? recommendationApplications;
   final AuthUser user;
 
   @override
@@ -164,6 +180,8 @@ class _SignedInHomeState extends State<SignedInHome> {
     final collaboration = widget.collaboration;
     final packing = widget.packing;
     final checklists = widget.checklists;
+    final recommendations = widget.recommendations;
+    final applications = widget.recommendationApplications;
 
     if (itineraries == null) {
       return;
@@ -209,6 +227,14 @@ class _SignedInHomeState extends State<SignedInHome> {
                       title: const Text('Trip checklist'),
                       onTap: () {
                         Navigator.pop(context, 'checklist');
+                      },
+                    ),
+                  if (recommendations != null && applications != null)
+                    ListTile(
+                      leading: const Icon(Icons.auto_awesome_outlined),
+                      title: const Text('Plan comparison'),
+                      onTap: () {
+                        Navigator.pop(context, 'recommendations');
                       },
                     ),
                 ],
@@ -259,6 +285,20 @@ class _SignedInHomeState extends State<SignedInHome> {
             checklists: checklists,
             itineraries: itineraries,
             collaboration: collaboration,
+          ),
+        ),
+      );
+    } else if (destination == 'recommendations' &&
+        recommendations != null &&
+        applications != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (context) => RecommendationsScreen(
+            uid: widget.user.uid,
+            tripId: tripId,
+            recommendations: recommendations,
+            applications: applications,
+            itineraries: itineraries,
           ),
         ),
       );
