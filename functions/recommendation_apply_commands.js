@@ -1,5 +1,6 @@
 const { createHash } = require("node:crypto");
 const { FieldValue } = require("firebase-admin/firestore");
+const { attachWeather } = require("./planner/weather_policy");
 
 const {
   readPlanningSource,
@@ -142,21 +143,51 @@ async function processRecommendationApplyRequest(db, uid, requestId) {
       return reject("The saved planning snapshot is invalid.");
     }
 
+    const comparisonAge = Date.now() - referenceTime.getTime();
+
+    if (comparisonAge < 0 || comparisonAge >= 30 * 60 * 1000) {
+      return reject(
+        "This comparison has expired. Generate a new comparison " +
+        "before applying a plan.",
+      );
+    }
+
+    const weatherSnapshot = provenance.weather;
+
+    if (weatherSnapshot?.days?.some(
+      (day) => day.status === "available",
+    )) {
+      const checkedAt = new Date(weatherSnapshot.checkedAt);
+      const weatherAge = Date.now() - checkedAt.getTime();
+
+      if (Number.isNaN(checkedAt.getTime()) ||
+          weatherAge < 0 ||
+          weatherAge >= 30 * 60 * 1000) {
+        return reject(
+          "The forecast used by this comparison is no longer current. " +
+          "Generate a new comparison.",
+        );
+      }
+    }
+    
     let currentInput;
 
     try {
-      currentInput = buildPlanningInput({
-        ...source,
-        options: {
-          mode: "simulated",
-          startMinute: dayWindows[0].startMinute,
-          endMinute: dayWindows[0].endMinute,
-          requiredActivityIds: snapshot.trip.requiredActivityIds,
-          unavailableActivityIds: provenance.unavailableActivityIds,
-          costOverridesCents: provenance.costOverridesCents,
-        },
-        now: referenceTime,
-      });
+      currentInput = attachWeather(
+        buildPlanningInput({
+          ...source,
+          options: {
+            mode: "simulated",
+            startMinute: dayWindows[0].startMinute,
+            endMinute: dayWindows[0].endMinute,
+            requiredActivityIds: snapshot.trip.requiredActivityIds,
+            unavailableActivityIds: provenance.unavailableActivityIds,
+            costOverridesCents: provenance.costOverridesCents,
+          },
+          now: referenceTime,
+        }),
+        provenance.weather,
+      );
     } catch (_) {
       return reject(
         "The planning information changed. Generate a new comparison.",

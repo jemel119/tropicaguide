@@ -4,6 +4,9 @@ const { FieldValue } = require("firebase-admin/firestore");
 const { buildPlanningInput } = require("./planner/data_adapter");
 const { runComparison } = require("./planner/comparison");
 
+const { getAtlantaWeather } = require("./planner/weather_adapter");
+const { attachWeather } = require("./planner/weather_policy");
+
 function validId(value) {
   return typeof value === "string" &&
     /^[A-Za-z0-9_-]{1,128}$/.test(value);
@@ -223,13 +226,20 @@ async function processRecommendationRequest(db, uid, requestId) {
   const now = new Date();
   let input;
   let comparison;
+  let weather;
 
   try {
-    input = buildPlanningInput({
+    const baseInput = buildPlanningInput({
       ...captured.source,
       options: captured.request.payload,
       now,
     });
+
+    weather = await getAtlantaWeather(
+      baseInput.trip.dayWindows.map((window) => window.date),
+    );
+
+    input = attachWeather(baseInput, weather);
 
     comparison = runComparison(input, {
       now,
@@ -312,12 +322,15 @@ async function processRecommendationRequest(db, uid, requestId) {
 
     let currentInput;
 
-    try {
-      currentInput = buildPlanningInput({
-        ...current,
-        options: request.payload,
-        now,
-      });
+    try { 
+    currentInput = attachWeather(
+        buildPlanningInput({
+          ...current,
+          options: request.payload,
+          now,
+        }),
+        weather,
+      );
     } catch (_) {
       return reject(
         "Planning information changed. Request a new comparison.",

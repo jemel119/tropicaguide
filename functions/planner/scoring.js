@@ -1,3 +1,5 @@
+const { WEATHER_POLICY } = require("./weather_policy");
+
 const CATEGORIES = Object.freeze([
   "Food",
   "Culture",
@@ -40,19 +42,17 @@ function scorePlan({
     throw new TypeError("Supply planning inputs for one to four members.");
   }
 
-  requireInteger(
-    budgetCents,
-    0,
-    Number.MAX_SAFE_INTEGER,
-    "Budget",
-  );
+  requireInteger(budgetCents, 0, Number.MAX_SAFE_INTEGER, "Budget");
   requireInteger(availableMinutes, 1, 4320, "Available minutes");
   requireInteger(travelMinutes, 0, availableMinutes, "Travel minutes");
 
   const activityIds = new Set();
   const representedCategories = new Set();
+  const weatherAssessment = [];
+  const warnings = [];
 
   let totalCostCents = 0;
+  let rainyOutdoorCount = 0;
 
   for (const activity of activities) {
     if (!activity ||
@@ -81,6 +81,61 @@ function scorePlan({
     activityIds.add(activity.id);
     representedCategories.add(activity.category);
     totalCostCents += activity.estimatedCostCents;
+
+    const day = typeof activity.scheduledDate === "string"
+      ? activity.weatherByDate?.[activity.scheduledDate]
+      : null;
+
+    const probability = day?.precipitationProbabilityPercent;
+
+    const weatherAvailable = day?.status === "available" &&
+      typeof probability === "number" &&
+      Number.isFinite(probability) &&
+      probability >= 0 &&
+      probability <= 100;
+
+    const penalized = activity.outdoors === true &&
+      weatherAvailable &&
+      probability >= WEATHER_POLICY.rainThresholdPercent;
+
+    if (penalized) {
+      rainyOutdoorCount += 1;
+    }
+
+    if (activity.outdoors === true && !weatherAvailable) {
+      warnings.push(
+        `Current weather is unknown or stale for activity ${activity.id}.`,
+      );
+    }
+
+    if (typeof activity.outdoors !== "boolean") {
+      warnings.push(
+        `Outdoor exposure is unknown for activity ${activity.id}.`,
+      );
+    }
+
+    if (activity.outdoorClassificationSource === "category-assumption") {
+      warnings.push(
+        `Activity ${activity.id} is assumed outdoors from its Nature category.`,
+      );
+    }
+
+    weatherAssessment.push({
+      activityId: activity.id,
+      date: activity.scheduledDate ?? null,
+      status: weatherAvailable
+        ? "available"
+        : day?.status === "stale"
+          ? "stale"
+          : "unknown",
+      precipitationProbabilityPercent: weatherAvailable
+        ? probability
+        : null,
+      outdoors: typeof activity.outdoors === "boolean"
+        ? activity.outdoors
+        : null,
+      penalized,
+    });
   }
 
   if (totalCostCents > budgetCents) {
@@ -169,13 +224,20 @@ function scorePlan({
 
   const travelFraction = travelMinutes / availableMinutes;
 
-  const objective =
+  const baseObjective =
     WEIGHTS.meanCoverage * meanCoverage +
     WEIGHTS.minimumCoverage * minimumCoverage -
     WEIGHTS.budgetFraction * budgetFraction -
     WEIGHTS.travelFraction * travelFraction;
 
-  const warnings = [];
+  const rainExposureFraction = activities.length === 0
+    ? 0
+    : rainyOutdoorCount / activities.length;
+
+  const weatherPenalty =
+    WEATHER_POLICY.maximumPenalty * rainExposureFraction;
+
+  const objective = baseObjective - weatherPenalty;
 
   if (unknownMemberCount > 0) {
     warnings.push(
@@ -200,6 +262,11 @@ function scorePlan({
 
   return {
     objective,
+    baseObjective,
+    weatherPenalty,
+    rainExposureFraction,
+    rainyOutdoorCount,
+    weatherAssessment,
     totalCostCents,
     travelMinutes,
     availableMinutes,
@@ -212,7 +279,7 @@ function scorePlan({
     memberCoverage,
     unknownMemberCount,
     neutralMemberCount,
-    warnings,
+    warnings: [...new Set(warnings)],
   };
 }
 

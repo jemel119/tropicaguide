@@ -309,7 +309,10 @@ function validatePlan(input, now = new Date()) {
     }
 
     totalCostCents += activity.estimatedCostCents;
-    selected.push(activity);
+    selected.push({
+      ...activity,
+      scheduledDate: stop.date,
+    });
 
     days.get(stop.date).push({
       activityId: activity.id,
