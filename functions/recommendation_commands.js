@@ -1,6 +1,10 @@
 const { createHash } = require("node:crypto");
 const { FieldValue } = require("firebase-admin/firestore");
 
+const {
+  consentedPlanningPreferences,
+} = require("./planning_preferences");
+
 const { buildPlanningInput } = require("./planner/data_adapter");
 const { runComparison } = require("./planner/comparison");
 
@@ -72,6 +76,7 @@ async function readPlanningSource(transaction, db, tripId, uid) {
   const trip = tripSnapshot.data();
 
   if (!tripSnapshot.exists ||
+      trip.status === "deleting" ||
       !Array.isArray(trip.memberIds) ||
       trip.memberIds.length < 1 ||
       trip.memberIds.length > 4 ||
@@ -92,8 +97,17 @@ async function readPlanningSource(transaction, db, tripId, uid) {
       return { error: "A trip member record is missing." };
     }
 
+    const member = snapshot.data();
+
+    if (member.invitationStatus !== "accepted" ||
+        !["owner", "editor", "viewer"].includes(member.role)) {
+      return {
+        error: "An accepted trip member record is invalid.",
+      };
+    }
+
     memberRecords.push({
-      ...snapshot.data(),
+      ...member,
       uid: memberUid,
     });
   }
@@ -105,6 +119,26 @@ async function readPlanningSource(transaction, db, tripId, uid) {
     return {
       error: "Only accepted owners and editors can request recommendations.",
     };
+  }
+
+  // Read private preferences only after validating the requesting actor.
+  // Membership snapshots are not authoritative for current consent.
+  for (const member of memberRecords) {
+    const preferencesSnapshot = await transaction.get(
+      db.doc(`users/${member.uid}/private/preferences`),
+    );
+
+    try {
+      member.planningPreferences = consentedPlanningPreferences(
+        preferencesSnapshot.data(),
+      );
+    } catch (error) {
+      return {
+        error: error instanceof Error
+          ? error.message
+          : "Current planning preferences could not be validated.",
+      };
+    }
   }
 
   const catalogSnapshot = await transaction.get(
@@ -323,7 +357,7 @@ async function processRecommendationRequest(db, uid, requestId) {
     let currentInput;
 
     try {
-    currentInput = attachWeather(
+      currentInput = attachWeather(
         buildPlanningInput({
           ...current,
           options: request.payload,
