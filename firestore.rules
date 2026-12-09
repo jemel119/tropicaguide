@@ -291,6 +291,29 @@ service cloud.firestore {
         )
         ||
         (
+          action == 'applyPersonalTemplate'
+          && payload.keys().hasAll([
+            'templateId', 'templateRevision'
+          ])
+          && payload.keys().hasOnly([
+            'templateId', 'templateRevision'
+          ])
+          && validId(payload.templateId)
+          && payload.templateRevision is int
+          && payload.templateRevision >= 1
+          && payload.templateRevision <= 9007199254740991
+        )
+        ||
+        (
+          action == 'saveTemplate'
+          && payload.keys().hasAll(['title'])
+          && payload.keys().hasOnly(['title'])
+          && payload.title is string
+          && payload.title.size() >= 2
+          && payload.title.size() <= 80
+        )
+        ||
+        (
           action == 'setDone'
           && payload.keys().hasAll(['itemId', 'done'])
           && payload.keys().hasOnly(['itemId', 'done'])
@@ -341,7 +364,8 @@ service cloud.firestore {
         && payload.mode == 'simulated'
         && (
           !('startMinute' in payload)
-          || (
+          ||
+          (
             payload.startMinute is int
             && payload.startMinute >= 0
             && payload.startMinute < 1440
@@ -349,7 +373,8 @@ service cloud.firestore {
         )
         && (
           !('endMinute' in payload)
-          || (
+          ||
+          (
             payload.endMinute is int
             && payload.endMinute > 0
             && payload.endMinute <= 1440
@@ -357,7 +382,8 @@ service cloud.firestore {
         )
         && (
           !('requiredActivityIds' in payload)
-          || (
+          ||
+          (
             payload.requiredActivityIds is list
             && payload.requiredActivityIds.size() <= 8
             && payload.requiredActivityIds.size()
@@ -366,7 +392,8 @@ service cloud.firestore {
         )
         && (
           !('unavailableActivityIds' in payload)
-          || (
+          ||
+          (
             payload.unavailableActivityIds is list
             && payload.unavailableActivityIds.size() <= 12
             && payload.unavailableActivityIds.size()
@@ -375,7 +402,8 @@ service cloud.firestore {
         )
         && (
           !('costOverridesCents' in payload)
-          || (
+          ||
+          (
             payload.costOverridesCents is map
             && payload.costOverridesCents.size() <= 12
           )
@@ -412,6 +440,10 @@ service cloud.firestore {
       }
 
       match /tripInvites/{tripId} {
+        allow read: if isOwner(uid);
+      }
+
+      match /checklistTemplates/{templateId} {
         allow read: if isOwner(uid);
       }
     }
@@ -557,24 +589,31 @@ service cloud.firestore {
         && request.resource.data.actorUid == uid
         && validId(request.resource.data.tripId)
         && request.resource.data.action in [
-          'add', 'applyTemplate', 'setDone',
-          'assign', 'remove', 'reset', 'restore'
+          'add', 'applyTemplate', 'applyPersonalTemplate',
+          'saveTemplate', 'setDone', 'assign',
+          'remove', 'reset', 'restore'
         ]
         && (
           (
-            request.resource.data.action in ['add', 'applyTemplate']
+            request.resource.data.action in [
+              'add', 'applyTemplate', 'applyPersonalTemplate'
+            ]
             && request.resource.data.expectedRevision == null
           )
           ||
           (
-            request.resource.data.action in ['setDone', 'assign', 'remove']
+            request.resource.data.action in [
+              'setDone', 'assign', 'remove'
+            ]
             && request.resource.data.expectedRevision is int
             && request.resource.data.expectedRevision >= 1
             && request.resource.data.expectedRevision < 9007199254740991
           )
           ||
           (
-            request.resource.data.action in ['reset', 'restore']
+            request.resource.data.action in [
+              'reset', 'restore', 'saveTemplate'
+            ]
             && request.resource.data.expectedRevision is int
             && request.resource.data.expectedRevision >= 0
             && request.resource.data.expectedRevision < 9007199254740991
@@ -665,7 +704,7 @@ service cloud.firestore {
           )
         )
         && canEditTrip(request.resource.data.tripId);
-    } 
+    }
 
     match /trips/{tripId} {
       allow read: if request.auth != null
