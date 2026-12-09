@@ -18,9 +18,7 @@ abstract class AppTelemetry {
 
   Future<void> recommendationViewed();
 
-  Future<void> recommendationApplied({
-    required String method,
-  });
+  Future<void> recommendationApplied({required String method});
 
   Future<void> recordFailure({
     required TelemetryOperation operation,
@@ -30,11 +28,7 @@ abstract class AppTelemetry {
 }
 
 class FirebaseAppTelemetry implements AppTelemetry {
-  FirebaseAppTelemetry({
-    required FirebaseAnalytics analytics,
-    required FirebaseCrashlytics crashlytics,
-  }) : _analytics = analytics,
-       _crashlytics = crashlytics;
+  FirebaseAppTelemetry({required this._analytics, required this._crashlytics});
 
   final FirebaseAnalytics _analytics;
   final FirebaseCrashlytics _crashlytics;
@@ -105,15 +99,9 @@ class FirebaseAppTelemetry implements AppTelemetry {
     };
   }
 
-  Future<void> _logEvent(
-    String name, {
-    Map<String, Object>? parameters,
-  }) async {
+  Future<void> _logEvent(String name, {Map<String, Object>? parameters}) async {
     try {
-      await _analytics.logEvent(
-        name: name,
-        parameters: parameters,
-      );
+      await _analytics.logEvent(name: name, parameters: parameters);
     } catch (_) {
       // Measurement failures must not change a successful user action.
     }
@@ -130,18 +118,14 @@ class FirebaseAppTelemetry implements AppTelemetry {
   }
 
   @override
-  Future<void> recommendationApplied({
-    required String method,
-  }) async {
+  Future<void> recommendationApplied({required String method}) async {
     if (!const {'fixed', 'greedy', 'beam'}.contains(method)) {
       return;
     }
 
     await _logEvent(
       'recommendation_applied',
-      parameters: {
-        'planner_method': method,
-      },
+      parameters: {'planner_method': method},
     );
   }
 
