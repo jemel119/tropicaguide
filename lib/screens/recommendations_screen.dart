@@ -4,6 +4,7 @@ import '../services/itinerary_repository.dart';
 import '../services/recommendation_apply_repository.dart';
 import '../services/recommendation_repository.dart';
 import '../services/trip_repository.dart';
+import '../widgets/planning_weather_panel.dart';
 
 class RecommendationsScreen extends StatefulWidget {
   const RecommendationsScreen({
@@ -63,6 +64,55 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   void _setFeeds() {
     _tripFeed = widget.itineraries.watch(widget.uid, widget.tripId);
     _resultFeed = widget.recommendations.watchLatest(widget.tripId);
+  }
+
+  bool _comparisonIsCurrent(RecommendationRecord record) {
+    final provenance = _map(record.inputSnapshot['provenance']);
+    final generatedAtValue = provenance['generatedAt'];
+
+    final generatedAt = generatedAtValue is String
+        ? DateTime.tryParse(generatedAtValue)
+        : null;
+
+    if (generatedAt == null) {
+      return false;
+    }
+
+    final now = DateTime.now().toUtc();
+    final comparisonAge = now.difference(generatedAt.toUtc());
+
+    if (comparisonAge < Duration.zero ||
+        comparisonAge >= const Duration(minutes: 30)) {
+      return false;
+    }
+
+    final weather = _map(provenance['weather']);
+    final days = weather['days'];
+
+    final usesAvailableForecast = days is List &&
+        days.any(
+          (value) => _map(value)['status'] == 'available',
+        );
+
+    if (usesAvailableForecast) {
+      final checkedAtValue = weather['checkedAt'];
+      final checkedAt = checkedAtValue is String
+          ? DateTime.tryParse(checkedAtValue)
+          : null;
+
+      if (checkedAt == null) {
+        return false;
+      }
+
+      final weatherAge = now.difference(checkedAt.toUtc());
+
+      if (weatherAge < Duration.zero ||
+          weatherAge >= const Duration(minutes: 30)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   bool _canRequest(TripItinerary trip) {
@@ -334,6 +384,15 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       return;
     }
 
+    if (!_comparisonIsCurrent(record)) {
+      setState(() {
+        _message =
+            'This comparison or its forecast has expired. '
+            'Generate a new comparison before applying a plan.';
+      });
+      return;
+    }
+
     setState(() => _confirming = true);
 
     bool? confirmed;
@@ -434,6 +493,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           'Objective score: '
           '${score is num && score.isFinite ? score.toStringAsFixed(4) : 'Unavailable'}',
         ),
+        PlanningWeatherMetrics(metrics: metrics),
         ..._texts(metrics['warnings']).map(Text.new),
         if (coverage is List)
           ExpansionTile(
@@ -521,7 +581,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     final enabled = allowApply &&
         _canRequest(trip) &&
         record.inputRevision == trip.revision &&
-        record.status == 'ready';
+        record.status == 'ready' &&
+        _comparisonIsCurrent(record);
 
     return Card(
       child: Padding(
@@ -665,6 +726,17 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
             padding: const EdgeInsets.all(12),
             child: Text(comparison['message'] as String),
           ),
+
+        if (!_comparisonIsCurrent(record))
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text(
+              'This comparison or its forecast is no longer current. '
+              'Generate a new comparison to enable application.',
+          ),
+        ),
+
+          PlanningWeatherPanel(provenance: provenance),
         _method(
           'Fixed baseline',
           methods['fixed'],
