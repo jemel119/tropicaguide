@@ -11,6 +11,7 @@ import 'screens/invitations_screen.dart';
 import 'screens/itinerary_screen.dart';
 import 'screens/packing_screen.dart';
 import 'screens/recommendations_screen.dart';
+import 'screens/trip_editor_screen.dart';
 import 'screens/trip_members_screen.dart';
 import 'screens/trips_screen.dart';
 import 'services/auth_service.dart';
@@ -22,6 +23,7 @@ import 'services/profile_repository.dart';
 import 'services/recommendation_apply_repository.dart';
 import 'services/recommendation_repository.dart';
 import 'services/trip_repository.dart';
+import 'services/trip_update_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,9 +47,9 @@ Future<void> main() async {
         packing: FirestorePackingRepository(firestore),
         checklists: FirestoreChecklistRepository(firestore),
         recommendations: FirestoreRecommendationRepository(firestore),
-        recommendationApplications: FirestoreRecommendationApplyRepository(
-          firestore,
-        ),
+        recommendationApplications:
+            FirestoreRecommendationApplyRepository(firestore),
+        tripUpdates: FirestoreTripUpdateRepository(firestore),
       ),
     );
   } catch (_) {
@@ -67,6 +69,7 @@ class TropicaGuideApp extends StatelessWidget {
     this.checklists,
     this.recommendations,
     this.recommendationApplications,
+    this.tripUpdates,
   });
 
   final AuthService auth;
@@ -78,6 +81,7 @@ class TropicaGuideApp extends StatelessWidget {
   final ChecklistRepository? checklists;
   final RecommendationRepository? recommendations;
   final RecommendationApplyRepository? recommendationApplications;
+  final TripUpdateRepository? tripUpdates;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +89,9 @@ class TropicaGuideApp extends StatelessWidget {
       title: 'TropicaGuide',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF24594B)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF24594B),
+        ),
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
         ),
@@ -133,6 +139,7 @@ class TropicaGuideApp extends StatelessWidget {
             checklists: checklists,
             recommendations: recommendations,
             recommendationApplications: recommendationApplications,
+            tripUpdates: tripUpdates,
             user: user,
           );
         },
@@ -154,6 +161,7 @@ class SignedInHome extends StatefulWidget {
     this.checklists,
     this.recommendations,
     this.recommendationApplications,
+    this.tripUpdates,
   });
 
   final AuthService auth;
@@ -165,6 +173,7 @@ class SignedInHome extends StatefulWidget {
   final ChecklistRepository? checklists;
   final RecommendationRepository? recommendations;
   final RecommendationApplyRepository? recommendationApplications;
+  final TripUpdateRepository? tripUpdates;
   final AuthUser user;
 
   @override
@@ -181,6 +190,7 @@ class _SignedInHomeState extends State<SignedInHome> {
     final checklists = widget.checklists;
     final recommendations = widget.recommendations;
     final applications = widget.recommendationApplications;
+    final tripUpdates = widget.tripUpdates;
 
     if (itineraries == null) {
       return;
@@ -205,6 +215,14 @@ class _SignedInHomeState extends State<SignedInHome> {
                       Navigator.pop(context, 'itinerary');
                     },
                   ),
+                  if (tripUpdates != null)
+                    ListTile(
+                      leading: const Icon(Icons.edit_outlined),
+                      title: const Text('Edit trip'),
+                      onTap: () {
+                        Navigator.pop(context, 'edit');
+                      },
+                    ),
                   ListTile(
                     leading: const Icon(Icons.group_outlined),
                     title: const Text('Trip members'),
@@ -248,7 +266,18 @@ class _SignedInHomeState extends State<SignedInHome> {
       return;
     }
 
-    if (destination == 'members' && collaboration != null) {
+    if (destination == 'edit' && tripUpdates != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (context) => TripEditorScreen(
+            uid: widget.user.uid,
+            tripId: tripId,
+            updates: tripUpdates,
+            itineraries: itineraries,
+          ),
+        ),
+      );
+    } else if (destination == 'members' && collaboration != null) {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (context) => TripMembersScreen(
@@ -325,7 +354,9 @@ class _SignedInHomeState extends State<SignedInHome> {
           TripsScreen(
             uid: widget.user.uid,
             trips: widget.trips,
-            onOpenTrip: widget.itineraries == null ? null : _openTrip,
+            onOpenTrip: widget.itineraries == null
+                ? null
+                : _openTrip,
           ),
           AccountScreen(
             auth: widget.auth,
@@ -333,7 +364,10 @@ class _SignedInHomeState extends State<SignedInHome> {
             user: widget.user,
           ),
           if (collaboration != null)
-            InvitationsScreen(uid: widget.user.uid, repository: collaboration),
+            InvitationsScreen(
+              uid: widget.user.uid,
+              repository: collaboration,
+            ),
         ],
       ),
       bottomNavigationBar: NavigationBar(

@@ -118,6 +118,32 @@ service cloud.firestore {
         && member.invitationStatus == 'pending';
     }
 
+    function validTripUpdatePayload(payload) {
+      return payload is map
+        && payload.keys().hasAll([
+          'title', 'startDate', 'endDate',
+          'budgetCents', 'removeStopIds'
+        ])
+        && payload.keys().hasOnly([
+          'title', 'startDate', 'endDate',
+          'budgetCents', 'removeStopIds'
+        ])
+        && payload.title is string
+        && payload.title.size() >= 2
+        && payload.title.size() <= 80
+        && payload.startDate is string
+        && payload.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && payload.endDate is string
+        && payload.endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && payload.budgetCents is int
+        && payload.budgetCents >= 0
+        && payload.budgetCents <= 9007199254740991
+        && payload.removeStopIds is list
+        && payload.removeStopIds.size() <= 8
+        && payload.removeStopIds.size()
+          == payload.removeStopIds.toSet().size();
+    }
+
     function validStopInput(stop) {
       return stop is map
         && stop.keys().hasAll([
@@ -477,6 +503,32 @@ service cloud.firestore {
         && request.resource.data.payload.budgetCents is int
         && request.resource.data.payload.budgetCents >= 0
         && request.resource.data.payload.budgetCents <= 9007199254740991;
+    }
+
+    match /users/{uid}/tripUpdateRequests/{requestId} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && validId(requestId)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'actorUid', 'tripId', 'expectedRevision',
+          'action', 'payload', 'status', 'createdAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.actorUid == uid
+        && validId(request.resource.data.tripId)
+        && request.resource.data.expectedRevision is int
+        && request.resource.data.expectedRevision >= 1
+        && request.resource.data.expectedRevision < 9007199254740991
+        && request.resource.data.action == 'update'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && validTripUpdatePayload(request.resource.data.payload)
+        && canEditTrip(request.resource.data.tripId);
     }
 
     match /users/{uid}/itineraryRequests/{requestId} {
