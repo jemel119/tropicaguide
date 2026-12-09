@@ -5,6 +5,7 @@ import '../services/recommendation_apply_repository.dart';
 import '../services/recommendation_repository.dart';
 import '../services/trip_repository.dart';
 import '../widgets/planning_weather_panel.dart';
+import 'planning_options_screen.dart';
 
 class RecommendationsScreen extends StatefulWidget {
   const RecommendationsScreen({
@@ -23,7 +24,8 @@ class RecommendationsScreen extends StatefulWidget {
   final ItineraryRepository itineraries;
 
   @override
-  State<RecommendationsScreen> createState() => _RecommendationsScreenState();
+  State<RecommendationsScreen> createState() =>
+      _RecommendationsScreenState();
 }
 
 class _RecommendationsScreenState extends State<RecommendationsScreen> {
@@ -36,6 +38,12 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
   RecommendationCommand? _pending;
   RecommendationApplyCommand? _pendingApplication;
+
+  Map<String, dynamic> _planningOptions = {
+    'requiredActivityIds': <String>[],
+    'unavailableActivityIds': <String>[],
+    'costOverridesCents': <String, int>{},
+  };
 
   bool _checking = true;
   bool _ready = false;
@@ -63,54 +71,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   void _setFeeds() {
     _tripFeed = widget.itineraries.watch(widget.uid, widget.tripId);
     _resultFeed = widget.recommendations.watchLatest(widget.tripId);
-  }
-
-  bool _comparisonIsCurrent(RecommendationRecord record) {
-    final provenance = _map(record.inputSnapshot['provenance']);
-    final generatedAtValue = provenance['generatedAt'];
-
-    final generatedAt = generatedAtValue is String
-        ? DateTime.tryParse(generatedAtValue)
-        : null;
-
-    if (generatedAt == null) {
-      return false;
-    }
-
-    final now = DateTime.now().toUtc();
-    final comparisonAge = now.difference(generatedAt.toUtc());
-
-    if (comparisonAge < Duration.zero ||
-        comparisonAge >= const Duration(minutes: 30)) {
-      return false;
-    }
-
-    final weather = _map(provenance['weather']);
-    final days = weather['days'];
-
-    final usesAvailableForecast =
-        days is List &&
-        days.any((value) => _map(value)['status'] == 'available');
-
-    if (usesAvailableForecast) {
-      final checkedAtValue = weather['checkedAt'];
-      final checkedAt = checkedAtValue is String
-          ? DateTime.tryParse(checkedAtValue)
-          : null;
-
-      if (checkedAt == null) {
-        return false;
-      }
-
-      final weatherAge = now.difference(checkedAt.toUtc());
-
-      if (weatherAge < Duration.zero ||
-          weatherAge >= const Duration(minutes: 30)) {
-        return false;
-      }
-    }
-
-    return true;
   }
 
   bool _canRequest(TripItinerary trip) {
@@ -178,6 +138,16 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
         if (generation != null) {
           final options = generation.options;
+
+          _planningOptions = {
+            'requiredActivityIds':
+                options['requiredActivityIds'] ?? <String>[],
+            'unavailableActivityIds':
+                options['unavailableActivityIds'] ?? <String>[],
+            'costOverridesCents':
+                options['costOverridesCents'] ?? <String, int>{},
+          };
+
           final start = options['startMinute'];
           final end = options['endMinute'];
 
@@ -228,7 +198,10 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     });
 
     try {
-      final record = await widget.recommendations.submit(widget.uid, command);
+      final record = await widget.recommendations.submit(
+        widget.uid,
+        command,
+      );
 
       if (!mounted) {
         return;
@@ -274,7 +247,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     }
   }
 
-  Future<void> _submitApplication(RecommendationApplyCommand command) async {
+  Future<void> _submitApplication(
+    RecommendationApplyCommand command,
+  ) async {
     if (_busy || _checking || _confirming) {
       return;
     }
@@ -331,6 +306,41 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     }
   }
 
+  Future<void> _openPlanningOptions(TripItinerary trip) async {
+    if (!_canRequest(trip)) {
+      return;
+    }
+
+    setState(() => _confirming = true);
+
+    Map<String, dynamic>? result;
+
+    try {
+      result = await Navigator.of(context).push<Map<String, dynamic>>(
+        MaterialPageRoute(
+          builder: (context) => PlanningOptionsScreen(
+            initialOptions: _planningOptions,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _confirming = false);
+      }
+    }
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    final selectedOptions = result;
+
+    setState(() {
+      _planningOptions = selectedOptions;
+      _message = 'Activity options updated for the next comparison.';
+    });
+  }
+
   void _generate(TripItinerary trip) {
     if (!_canRequest(trip) || !_form.currentState!.validate()) {
       return;
@@ -353,13 +363,67 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
         options: {
           'mode': 'simulated',
           'startMinute': _parseTime(_start.text)!,
-          'endMinute': _parseTime(_end.text, allowEndOfDay: true)!,
-          'requiredActivityIds': [],
-          'unavailableActivityIds': [],
-          'costOverridesCents': {},
+          'endMinute': _parseTime(
+            _end.text,
+            allowEndOfDay: true,
+          )!,
+          'requiredActivityIds': _planningOptions['requiredActivityIds'],
+          'unavailableActivityIds':
+              _planningOptions['unavailableActivityIds'],
+          'costOverridesCents': _planningOptions['costOverridesCents'],
         },
       ),
     );
+  }
+
+  bool _comparisonIsCurrent(RecommendationRecord record) {
+    final provenance = _map(record.inputSnapshot['provenance']);
+    final generatedAtValue = provenance['generatedAt'];
+
+    final generatedAt = generatedAtValue is String
+        ? DateTime.tryParse(generatedAtValue)
+        : null;
+
+    if (generatedAt == null) {
+      return false;
+    }
+
+    final now = DateTime.now().toUtc();
+    final comparisonAge = now.difference(generatedAt.toUtc());
+
+    if (comparisonAge < Duration.zero ||
+        comparisonAge >= const Duration(minutes: 30)) {
+      return false;
+    }
+
+    final weather = _map(provenance['weather']);
+    final days = weather['days'];
+
+    final usesAvailableForecast = days is List &&
+        days.any(
+          (value) => _map(value)['status'] == 'available',
+        );
+
+    if (usesAvailableForecast) {
+      final checkedAtValue = weather['checkedAt'];
+
+      final checkedAt = checkedAtValue is String
+          ? DateTime.tryParse(checkedAtValue)
+          : null;
+
+      if (checkedAt == null) {
+        return false;
+      }
+
+      final weatherAge = now.difference(checkedAt.toUtc());
+
+      if (weatherAge < Duration.zero ||
+          weatherAge >= const Duration(minutes: 30)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   Future<void> _confirmApplication(
@@ -443,7 +507,10 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   }
 
   String _percentage(dynamic value) {
-    return value is num && value.isFinite && value >= 0 && value <= 1
+    return value is num &&
+            value.isFinite &&
+            value >= 0 &&
+            value <= 1
         ? '${(value * 100).toStringAsFixed(1)}%'
         : 'Unavailable';
   }
@@ -464,7 +531,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Estimated cost: ${_money(metrics['totalCostCents'])}'),
-        Text('Travel: ${travel is int ? '$travel minutes' : 'Unavailable'}'),
+        Text(
+          'Travel: ${travel is int ? '$travel minutes' : 'Unavailable'}',
+        ),
         Text(
           'Mean preference coverage: '
           '${_percentage(metrics['meanCoverage'])}',
@@ -492,7 +561,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
                     return ListTile(
                       title: Text(
-                        index is int ? 'Traveler ${index + 1}' : 'Traveler',
+                        index is int
+                            ? 'Traveler ${index + 1}'
+                            : 'Traveler',
                       ),
                       subtitle: Text(
                         member['status'] == 'unknown'
@@ -522,7 +593,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
         final candidate = _map(value);
 
         if (candidate['id'] is String && candidate['title'] is String) {
-          titles[candidate['id'] as String] = candidate['title'] as String;
+          titles[candidate['id'] as String] =
+              candidate['title'] as String;
         }
       }
     }
@@ -560,8 +632,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
     required bool allowApply,
     int? alternativeIndex,
   }) {
-    final enabled =
-        allowApply &&
+    final enabled = allowApply &&
         _canRequest(trip) &&
         record.inputRevision == trip.revision &&
         record.status == 'ready' &&
@@ -573,7 +644,10 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             ..._texts(plan['labels']).map(Text.new),
             const SizedBox(height: 8),
             _metrics(_map(plan['metrics'])),
@@ -706,7 +780,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
             padding: const EdgeInsets.all(12),
             child: Text(comparison['message'] as String),
           ),
-
         if (!_comparisonIsCurrent(record))
           const Padding(
             padding: EdgeInsets.all(12),
@@ -715,7 +788,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               'Generate a new comparison to enable application.',
             ),
           ),
-
         PlanningWeatherPanel(provenance: provenance),
         _method(
           'Fixed baseline',
@@ -745,7 +817,11 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
           title: const Text('Planning assumptions'),
           childrenPadding: const EdgeInsets.all(12),
           children: [
-            for (final key in ['openingWindows', 'travelTimes', 'availability'])
+            for (final key in [
+              'openingWindows',
+              'travelTimes',
+              'availability',
+            ])
               if (provenance[key] is String)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -800,8 +876,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               : 'Planning information could not be loaded.',
         ),
         OutlinedButton(
-          onPressed:
-              _busy ||
+          onPressed: _busy ||
                   _checking ||
                   _confirming ||
                   _pending != null ||
@@ -825,7 +900,10 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(trip.title, style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            trip.title,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 8),
           const Text(
             'Compare plans using your trip budget and shared preferences. '
@@ -854,7 +932,10 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
               hintText: 'HH:MM',
             ),
             validator: (value) {
-              final end = _parseTime(value ?? '', allowEndOfDay: true);
+              final end = _parseTime(
+                value ?? '',
+                allowEndOfDay: true,
+              );
               final start = _parseTime(_start.text);
 
               if (end == null) {
@@ -865,6 +946,20 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                   ? 'The end must be later than the start.'
                   : null;
             },
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: enabled
+                ? () => _openPlanningOptions(trip)
+                : null,
+            icon: const Icon(Icons.tune),
+            label: const Text(
+              'Activity constraints and simulated changes',
+            ),
+          ),
+          const Text(
+            'Choose required activities, simulate closures, '
+            'or change estimated costs before comparing plans.',
           ),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
@@ -898,8 +993,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop:
-          !_busy &&
+      canPop: !_busy &&
           !_confirming &&
           _pending == null &&
           _pendingApplication == null,
@@ -927,7 +1021,10 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
             ],
             if (_recoveryError != null) ...[
               const SizedBox(height: 12),
-              Semantics(liveRegion: true, child: Text(_recoveryError!)),
+              Semantics(
+                liveRegion: true,
+                child: Text(_recoveryError!),
+              ),
             ],
             if (_pending != null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
@@ -936,7 +1033,9 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                 child: const Text('Retry planning request'),
               ),
             ],
-            if (_pendingApplication != null && !_checking && !_busy) ...[
+            if (_pendingApplication != null &&
+                !_checking &&
+                !_busy) ...[
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => _submitApplication(_pendingApplication!),
