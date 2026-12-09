@@ -1,0 +1,6622 @@
+{
+  "schemaVersion": 1,
+  "frozenAt": "2026-12-09T22:44:13.057Z",
+  "disclosure": "Frozen after initial planner implementation and before this evaluation; no earlier freeze date is claimed. Held-out cases must not be used for tuning.",
+  "developmentCount": 8,
+  "heldoutCount": 16,
+  "cases": [
+    {
+      "id": "development_01",
+      "split": "development",
+      "label": "Ordinary group",
+      "group": "ordinary",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 736
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "development_02",
+      "split": "development",
+      "label": "Free activities",
+      "group": "budget",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 736
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 0,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 0,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 0,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 0,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 0,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 0,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "development_03",
+      "split": "development",
+      "label": "Required activity",
+      "group": "required",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 736
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [
+            "activity_2"
+          ],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "development_04",
+      "split": "development",
+      "label": "Neutral interests",
+      "group": "missing",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 548
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 609
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "development_05",
+      "split": "development",
+      "label": "Unknown preferences",
+      "group": "missing",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 548
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 609
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": null,
+            "requiresStepFree": null
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "development_06",
+      "split": "development",
+      "label": "Two days",
+      "group": "dates",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 736
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-11",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            },
+            {
+              "date": "2026-12-11",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "development_07",
+      "split": "development",
+      "label": "Opening and season bounds",
+      "group": "hours",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 551
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 601
+          },
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 900
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 900,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              6
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "development_08",
+      "split": "development",
+      "label": "Confirmed accessibility",
+      "group": "access",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 548
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 613
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 687
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": null,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": true
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_01",
+      "split": "heldout",
+      "label": "Ordinary pair",
+      "group": "ordinary",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 609
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 680
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 741
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 5750,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 50,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_02",
+      "split": "heldout",
+      "label": "Ordinary four travelers",
+      "group": "ordinary",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 548
+          },
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 610
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 662
+          },
+          {
+            "activityId": "activity_4",
+            "date": "2026-12-10",
+            "startMinute": 732
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Entertainment"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Food"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_03",
+      "split": "heldout",
+      "label": "Two required stops",
+      "group": "ordinary",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 736
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [
+            "activity_0",
+            "activity_1"
+          ],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_04",
+      "split": "heldout",
+      "label": "Two-day ordinary trip",
+      "group": "ordinary",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-11",
+          "timezone": "America/New_York",
+          "budgetCents": 4300,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            },
+            {
+              "date": "2026-12-11",
+              "startMinute": 540,
+              "endMinute": 930
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              },
+              {
+                "date": "2026-12-11",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              },
+              "2026-12-11": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_05",
+      "split": "heldout",
+      "label": "Optional closure",
+      "group": "disruption",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 548
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 613
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 687
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": false,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_06",
+      "split": "heldout",
+      "label": "Price increase",
+      "group": "disruption",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 678
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 5000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_07",
+      "split": "heldout",
+      "label": "Heavy rain",
+      "group": "disruption",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 736
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 80
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 80
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 80
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 80
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 80
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_08",
+      "split": "heldout",
+      "label": "Unknown required access",
+      "group": "infeasible",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": false,
+        "witness": []
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": null,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": null,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": null,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": null,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": null,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": true
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_09",
+      "split": "heldout",
+      "label": "Required closed activity",
+      "group": "infeasible",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": false,
+        "witness": []
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [
+            "activity_0"
+          ],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": false,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_10",
+      "split": "heldout",
+      "label": "No affordable activity",
+      "group": "infeasible",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": false,
+        "witness": []
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 0,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_11",
+      "split": "heldout",
+      "label": "Missing forecast",
+      "group": "uncertainty",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 736
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "unknown",
+                "precipitationProbabilityPercent": null
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "unknown",
+                "precipitationProbabilityPercent": null
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "unknown",
+                "precipitationProbabilityPercent": null
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "unknown",
+                "precipitationProbabilityPercent": null
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "unknown",
+                "precipitationProbabilityPercent": null
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_12",
+      "split": "heldout",
+      "label": "Stale catalog",
+      "group": "uncertainty",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_2",
+            "date": "2026-12-10",
+            "startMinute": 604
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 675
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 736
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-09-01T00:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-09-01T00:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-09-01T00:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-09-01T00:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-09-01T00:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_13",
+      "split": "heldout",
+      "label": "Tight search budget",
+      "group": "uncertainty",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 1,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 1020
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 20,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 20,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 20,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 20,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 20,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_5",
+            "title": "Synthetic activity 5",
+            "category": "Food",
+            "durationMinutes": 20,
+            "estimatedCostCents": 3000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_6",
+            "title": "Synthetic activity 6",
+            "category": "Culture",
+            "durationMinutes": 20,
+            "estimatedCostCents": 3500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_7",
+            "title": "Synthetic activity 7",
+            "category": "Nature",
+            "durationMinutes": 20,
+            "estimatedCostCents": 4000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_8",
+            "title": "Synthetic activity 8",
+            "category": "Shopping",
+            "durationMinutes": 20,
+            "estimatedCostCents": 4500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_9",
+            "title": "Synthetic activity 9",
+            "category": "Entertainment",
+            "durationMinutes": 20,
+            "estimatedCostCents": 5000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_10",
+            "title": "Synthetic activity 10",
+            "category": "Food",
+            "durationMinutes": 20,
+            "estimatedCostCents": 5500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_11",
+            "title": "Synthetic activity 11",
+            "category": "Culture",
+            "durationMinutes": 20,
+            "estimatedCostCents": 6000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7,
+            "activity_5": 14,
+            "activity_6": 10,
+            "activity_7": 6,
+            "activity_8": 13,
+            "activity_9": 9,
+            "activity_10": 5,
+            "activity_11": 12
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10,
+            "activity_5": 6,
+            "activity_6": 13,
+            "activity_7": 9,
+            "activity_8": 5,
+            "activity_9": 12,
+            "activity_10": 8,
+            "activity_11": 15
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13,
+            "activity_5": 9,
+            "activity_6": 5,
+            "activity_7": 12,
+            "activity_8": 8,
+            "activity_9": 15,
+            "activity_10": 11,
+            "activity_11": 7
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5,
+            "activity_5": 12,
+            "activity_6": 8,
+            "activity_7": 15,
+            "activity_8": 11,
+            "activity_9": 7,
+            "activity_10": 14,
+            "activity_11": 10
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8,
+            "activity_5": 15,
+            "activity_6": 11,
+            "activity_7": 7,
+            "activity_8": 14,
+            "activity_9": 10,
+            "activity_10": 6,
+            "activity_11": 13
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0,
+            "activity_5": 7,
+            "activity_6": 14,
+            "activity_7": 10,
+            "activity_8": 6,
+            "activity_9": 13,
+            "activity_10": 9,
+            "activity_11": 5
+          },
+          "activity_5": {
+            "origin": 12,
+            "activity_0": 8,
+            "activity_1": 15,
+            "activity_2": 11,
+            "activity_3": 7,
+            "activity_4": 14,
+            "activity_5": 0,
+            "activity_6": 6,
+            "activity_7": 13,
+            "activity_8": 9,
+            "activity_9": 5,
+            "activity_10": 12,
+            "activity_11": 8
+          },
+          "activity_6": {
+            "origin": 15,
+            "activity_0": 11,
+            "activity_1": 7,
+            "activity_2": 14,
+            "activity_3": 10,
+            "activity_4": 6,
+            "activity_5": 13,
+            "activity_6": 0,
+            "activity_7": 5,
+            "activity_8": 12,
+            "activity_9": 8,
+            "activity_10": 15,
+            "activity_11": 11
+          },
+          "activity_7": {
+            "origin": 7,
+            "activity_0": 14,
+            "activity_1": 10,
+            "activity_2": 6,
+            "activity_3": 13,
+            "activity_4": 9,
+            "activity_5": 5,
+            "activity_6": 12,
+            "activity_7": 0,
+            "activity_8": 15,
+            "activity_9": 11,
+            "activity_10": 7,
+            "activity_11": 14
+          },
+          "activity_8": {
+            "origin": 10,
+            "activity_0": 6,
+            "activity_1": 13,
+            "activity_2": 9,
+            "activity_3": 5,
+            "activity_4": 12,
+            "activity_5": 8,
+            "activity_6": 15,
+            "activity_7": 11,
+            "activity_8": 0,
+            "activity_9": 14,
+            "activity_10": 10,
+            "activity_11": 6
+          },
+          "activity_9": {
+            "origin": 13,
+            "activity_0": 9,
+            "activity_1": 5,
+            "activity_2": 12,
+            "activity_3": 8,
+            "activity_4": 15,
+            "activity_5": 11,
+            "activity_6": 7,
+            "activity_7": 14,
+            "activity_8": 10,
+            "activity_9": 0,
+            "activity_10": 13,
+            "activity_11": 9
+          },
+          "activity_10": {
+            "origin": 5,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7,
+            "activity_5": 14,
+            "activity_6": 10,
+            "activity_7": 6,
+            "activity_8": 13,
+            "activity_9": 9,
+            "activity_10": 0,
+            "activity_11": 12
+          },
+          "activity_11": {
+            "origin": 8,
+            "activity_0": 15,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10,
+            "activity_5": 6,
+            "activity_6": 13,
+            "activity_7": 9,
+            "activity_8": 5,
+            "activity_9": 12,
+            "activity_10": 8,
+            "activity_11": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_14",
+      "split": "heldout",
+      "label": "Three conflicting preferences",
+      "group": "fairness",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 720
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 80,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 80,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 80,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 80,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 80,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_15",
+      "split": "heldout",
+      "label": "Four conflicting preferences",
+      "group": "fairness",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 548
+          },
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 635
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 800
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 80,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 80,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 80,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 80,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 80,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Entertainment"
+            ],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    },
+    {
+      "id": "heldout_16",
+      "split": "heldout",
+      "label": "Fairness with missing preferences",
+      "group": "fairness",
+      "referenceTime": "2026-12-09T12:00:00.000Z",
+      "searchBudgetMs": 2000,
+      "expected": {
+        "feasible": true,
+        "witness": [
+          {
+            "activityId": "activity_0",
+            "date": "2026-12-10",
+            "startMinute": 552
+          },
+          {
+            "activityId": "activity_1",
+            "date": "2026-12-10",
+            "startMinute": 608
+          },
+          {
+            "activityId": "activity_3",
+            "date": "2026-12-10",
+            "startMinute": 669
+          }
+        ]
+      },
+      "input": {
+        "trip": {
+          "startDate": "2026-12-10",
+          "endDate": "2026-12-10",
+          "timezone": "America/New_York",
+          "budgetCents": 6000,
+          "requiredActivityIds": [],
+          "dayWindows": [
+            {
+              "date": "2026-12-10",
+              "startMinute": 540,
+              "endMinute": 720
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "activity_0",
+            "title": "Synthetic activity 0",
+            "category": "Food",
+            "durationMinutes": 45,
+            "estimatedCostCents": 500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_1",
+            "title": "Synthetic activity 1",
+            "category": "Culture",
+            "durationMinutes": 55,
+            "estimatedCostCents": 1000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_2",
+            "title": "Synthetic activity 2",
+            "category": "Nature",
+            "durationMinutes": 65,
+            "estimatedCostCents": 1500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": true,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_3",
+            "title": "Synthetic activity 3",
+            "category": "Shopping",
+            "durationMinutes": 45,
+            "estimatedCostCents": 2000,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          },
+          {
+            "id": "activity_4",
+            "title": "Synthetic activity 4",
+            "category": "Entertainment",
+            "durationMinutes": 55,
+            "estimatedCostCents": 2500,
+            "available": true,
+            "stepFree": true,
+            "outdoors": false,
+            "seasonMonths": [
+              12
+            ],
+            "verifiedAt": "2026-12-08T12:00:00.000Z",
+            "sourceUrl": null,
+            "openingWindows": [
+              {
+                "date": "2026-12-10",
+                "startMinute": 540,
+                "endMinute": 1020
+              }
+            ],
+            "weatherByDate": {
+              "2026-12-10": {
+                "status": "available",
+                "precipitationProbabilityPercent": 20
+              }
+            }
+          }
+        ],
+        "members": [
+          {
+            "interests": [
+              "Food",
+              "Nature"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": [
+              "Culture",
+              "Shopping"
+            ],
+            "requiresStepFree": false
+          },
+          {
+            "interests": null,
+            "requiresStepFree": null
+          },
+          {
+            "interests": [],
+            "requiresStepFree": false
+          }
+        ],
+        "travelTimes": {
+          "origin": {
+            "origin": 0,
+            "activity_0": 12,
+            "activity_1": 8,
+            "activity_2": 15,
+            "activity_3": 11,
+            "activity_4": 7
+          },
+          "activity_0": {
+            "origin": 8,
+            "activity_0": 0,
+            "activity_1": 11,
+            "activity_2": 7,
+            "activity_3": 14,
+            "activity_4": 10
+          },
+          "activity_1": {
+            "origin": 11,
+            "activity_0": 7,
+            "activity_1": 0,
+            "activity_2": 10,
+            "activity_3": 6,
+            "activity_4": 13
+          },
+          "activity_2": {
+            "origin": 14,
+            "activity_0": 10,
+            "activity_1": 6,
+            "activity_2": 0,
+            "activity_3": 9,
+            "activity_4": 5
+          },
+          "activity_3": {
+            "origin": 6,
+            "activity_0": 13,
+            "activity_1": 9,
+            "activity_2": 5,
+            "activity_3": 0,
+            "activity_4": 8
+          },
+          "activity_4": {
+            "origin": 9,
+            "activity_0": 5,
+            "activity_1": 12,
+            "activity_2": 8,
+            "activity_3": 15,
+            "activity_4": 0
+          }
+        },
+        "provenance": {
+          "mode": "synthetic-evaluation",
+          "generatedAt": "2026-12-09T12:00:00.000Z",
+          "disclosure": "Synthetic prices, openings, access, weather, and travel. No live venue or forecast claims."
+        }
+      }
+    }
+  ]
+}

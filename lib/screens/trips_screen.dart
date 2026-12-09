@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../services/app_telemetry.dart';
 import '../services/profile_repository.dart';
+import '../services/trip_record_repository.dart';
 import '../services/trip_repository.dart';
+import 'trip_records_screen.dart';
 
 class TripsScreen extends StatefulWidget {
   const TripsScreen({
@@ -13,12 +16,14 @@ class TripsScreen extends StatefulWidget {
     required this.trips,
     this.onOpenTrip,
     this.telemetry,
+    this.records,
   });
 
   final String uid;
   final TripRepository trips;
   final ValueChanged<String>? onOpenTrip;
   final AppTelemetry? telemetry;
+  final TripRecordRepository? records;
 
   @override
   State<TripsScreen> createState() => _TripsScreenState();
@@ -218,6 +223,24 @@ class _TripsScreenState extends State<TripsScreen> {
     }
   }
 
+  Future<void> _openRecords(String tripId) async {
+    if (_busy || _submitted != null) {
+      return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => TripRecordsScreen(
+          uid: widget.uid,
+          tripId: tripId,
+          repository:
+              widget.records ??
+              FirestoreTripRecordRepository(FirebaseFirestore.instance),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final editable = !_busy && _submitted == null;
@@ -247,7 +270,9 @@ class _TripsScreenState extends State<TripsScreen> {
                   TextFormField(
                     controller: _title,
                     enabled: editable,
-                    decoration: const InputDecoration(labelText: 'Trip title'),
+                    decoration: const InputDecoration(
+                      labelText: 'Trip title',
+                    ),
                     validator: (value) {
                       final length = value?.trim().length ?? 0;
 
@@ -318,7 +343,10 @@ class _TripsScreenState extends State<TripsScreen> {
               ),
             )
           else
-            FilledButton(onPressed: _openForm, child: const Text('New trip')),
+            FilledButton(
+              onPressed: _openForm,
+              child: const Text('New trip'),
+            ),
           if (_message != null) ...[
             const SizedBox(height: 16),
             Semantics(liveRegion: true, child: Text(_message!)),
@@ -355,21 +383,31 @@ class _TripsScreenState extends State<TripsScreen> {
                     const Text('Latest 25 trips'),
                     for (final trip in feed.trips)
                       Card(
-                        child: ListTile(
-                          title: Text(trip.title),
-                          subtitle: Text(
-                            '${trip.startDate} to ${trip.endDate}\n'
-                            'Budget: USD ${_money(trip.budgetCents)}',
-                          ),
-                          trailing: widget.onOpenTrip == null
-                              ? null
-                              : const Icon(Icons.chevron_right),
-                          onTap:
-                              widget.onOpenTrip == null ||
-                                  _busy ||
-                                  _submitted != null
-                              ? null
-                              : () => widget.onOpenTrip!(trip.id),
+                        child: Column(
+                          children: [
+                            ListTile(
+                              title: Text(trip.title),
+                              subtitle: Text(
+                                '${trip.startDate} to ${trip.endDate}\n'
+                                'Budget: USD ${_money(trip.budgetCents)}',
+                              ),
+                              trailing: widget.onOpenTrip == null
+                                  ? null
+                                  : const Icon(Icons.chevron_right),
+                              onTap:
+                                  widget.onOpenTrip == null ||
+                                      _busy ||
+                                      _submitted != null
+                                  ? null
+                                  : () => widget.onOpenTrip!(trip.id),
+                            ),
+                            TextButton(
+                              onPressed: _busy || _submitted != null
+                                  ? null
+                                  : () => _openRecords(trip.id),
+                              child: const Text('Browse all trip records'),
+                            ),
+                          ],
                         ),
                       ),
                   ],
