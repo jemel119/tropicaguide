@@ -118,6 +118,25 @@ service cloud.firestore {
         && member.invitationStatus == 'pending';
     }
 
+    function validPushInstallation(data, installationId) {
+      return data.keys().hasAll([
+          'schemaVersion', 'ownerUid', 'installationId',
+          'platform', 'enabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'schemaVersion', 'ownerUid', 'installationId',
+          'platform', 'enabled', 'createdAt', 'updatedAt'
+        ])
+        && validId(installationId)
+        && data.schemaVersion == 1
+        && data.ownerUid == request.auth.uid
+        && data.installationId == installationId
+        && data.platform == 'android'
+        && data.enabled == true
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
     function validTripUpdatePayload(payload) {
       return payload is map
         && payload.keys().hasAll([
@@ -472,6 +491,50 @@ service cloud.firestore {
       match /checklistTemplates/{templateId} {
         allow read: if isOwner(uid);
       }
+
+      match /notifications/{notificationId} {
+        allow read: if isOwner(uid);
+
+        allow update: if isOwner(uid)
+          && validId(notificationId)
+          && resource.data.schemaVersion == 1
+          && resource.data.createdAt is timestamp
+          && resource.data.readAt == null
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['readAt'])
+          && request.resource.data.readAt == request.time
+          && request.resource.data.readAt >= resource.data.createdAt;
+      }
+    }
+
+    match /pushInstallations/{installationId} {
+      allow get: if request.auth != null
+        && validId(installationId)
+        && (
+          !exists(
+            /databases/$(database)/documents/pushInstallations/$(installationId)
+          )
+          || resource.data.ownerUid == request.auth.uid
+        );
+
+      allow create: if request.auth != null
+        && validPushInstallation(
+          request.resource.data,
+          installationId
+        )
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && validPushInstallation(
+          request.resource.data,
+          installationId
+        )
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
     }
 
     match /users/{uid}/tripRequests/{requestId} {
