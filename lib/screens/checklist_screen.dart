@@ -88,7 +88,8 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _recoveryError = 'Earlier checklist requests could not be checked.';
+          _recoveryError =
+              'Earlier checklist requests could not be checked.';
         });
       }
     } finally {
@@ -117,6 +118,14 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
         _pending == null;
   }
 
+  bool get _canStart {
+    return _ready &&
+        !_checking &&
+        !_busy &&
+        !_editing &&
+        _pending == null;
+  }
+
   Future<void> _submit(ChecklistCommand command) async {
     if (_busy || _checking) {
       return;
@@ -139,13 +148,13 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
       setState(() {
         _pending = null;
         _message = switch (command.action) {
-          'applyTemplate' =>
+          'applyTemplate' || 'applyPersonalTemplate' =>
             '${result.addedCount} new checklist items added. '
                 'Existing items were preserved.',
-          'add' =>
-            result.addedCount == 0
-                ? 'This checklist item already exists.'
-                : 'Checklist item added.',
+          'saveTemplate' => 'Personal template saved.',
+          'add' => result.addedCount == 0
+              ? 'This checklist item already exists.'
+              : 'Checklist item added.',
           'reset' => 'Completion statuses reset.',
           'restore' => 'Previous completion statuses restored.',
           _ => 'Checklist change confirmed.',
@@ -185,8 +194,12 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     }
   }
 
-  void _start(String action, Map<String, dynamic> payload, {int? revision}) {
-    if (!_ready || _checking || _busy || _editing || _pending != null) {
+  void _start(
+    String action,
+    Map<String, dynamic> payload, {
+    int? revision,
+  }) {
+    if (!_canStart) {
       return;
     }
 
@@ -202,7 +215,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   }
 
   Future<void> _addItem() async {
-    if (!_ready || _checking || _busy || _editing || _pending != null) {
+    if (!_canStart) {
       return;
     }
 
@@ -213,7 +226,12 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     try {
       label = await showDialog<String>(
         context: context,
-        builder: (context) => const _ChecklistItemDialog(),
+        builder: (context) => const _ChecklistTextDialog(
+          title: 'Add checklist item',
+          label: 'Task',
+          minimumLength: 1,
+          maximumLength: 120,
+        ),
       );
     } finally {
       if (mounted) {
@@ -226,6 +244,79 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     }
   }
 
+  Future<void> _saveTemplate(ChecklistFeed checklist) async {
+    if (!_canStart || checklist.items.isEmpty) {
+      return;
+    }
+
+    final revision = checklist.revision;
+
+    setState(() => _editing = true);
+
+    String? title;
+
+    try {
+      title = await showDialog<String>(
+        context: context,
+        builder: (context) => const _ChecklistTextDialog(
+          title: 'Save personal template',
+          label: 'Template title',
+          minimumLength: 2,
+          maximumLength: 80,
+          description:
+              'Save the current task labels for reuse in another trip. '
+              'Assignments and completion statuses are not copied.',
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _editing = false);
+      }
+    }
+
+    if (mounted && title != null) {
+      _start(
+        'saveTemplate',
+        {'title': title},
+        revision: revision,
+      );
+    }
+  }
+
+  Future<void> _pickPersonalTemplate() async {
+    if (!_canStart) {
+      return;
+    }
+
+    setState(() => _editing = true);
+
+    PersonalChecklistTemplate? selected;
+
+    try {
+      selected = await showDialog<PersonalChecklistTemplate>(
+        context: context,
+        builder: (context) => _PersonalTemplatePicker(
+          uid: widget.uid,
+          repository: widget.checklists,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _editing = false);
+      }
+    }
+
+    if (mounted && selected != null) {
+      _start(
+        'applyPersonalTemplate',
+        {
+          'templateId': selected.id,
+          'templateRevision': selected.revision,
+        },
+      );
+    }
+  }
+
   Future<void> _confirmChange({
     required String title,
     required String description,
@@ -233,7 +324,7 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     required Map<String, dynamic> payload,
     required int revision,
   }) async {
-    if (!_ready || _checking || _busy || _editing || _pending != null) {
+    if (!_canStart) {
       return;
     }
 
@@ -292,16 +383,19 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
               onChanged: enabled
                   ? (value) {
                       if (value != null) {
-                        _start('setDone', {
-                          'itemId': item.id,
-                          'done': value,
-                        }, revision: item.revision);
+                        _start(
+                          'setDone',
+                          {'itemId': item.id, 'done': value},
+                          revision: item.revision,
+                        );
                       }
                     }
                   : null,
             ),
             InputDecorator(
-              decoration: const InputDecoration(labelText: 'Assigned member'),
+              decoration: const InputDecoration(
+                labelText: 'Assigned member',
+              ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: item.assignedTo,
@@ -321,7 +415,8 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    if (item.assignedTo != null && !assignedMemberExists)
+                    if (item.assignedTo != null &&
+                        !assignedMemberExists)
                       DropdownMenuItem(
                         value: item.assignedTo,
                         enabled: false,
@@ -330,10 +425,14 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                   ],
                   onChanged: enabled
                       ? (value) {
-                          _start('assign', {
-                            'itemId': item.id,
-                            'assignedTo': value,
-                          }, revision: item.revision);
+                          _start(
+                            'assign',
+                            {
+                              'itemId': item.id,
+                              'assignedTo': value,
+                            },
+                            revision: item.revision,
+                          );
                         }
                       : null,
                 ),
@@ -370,7 +469,10 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(trip.title, style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          trip.title,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: 8),
         Semantics(
           liveRegion: true,
@@ -391,15 +493,21 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             'Showing saved member information. '
             'Connect before changing assignments or tasks.',
           ),
-        if (!trip.canEdit) const Text('You have view-only access.'),
+        if (!trip.canEdit)
+          const Text('You have view-only access.'),
         if (trip.canEdit) ...[
           const SizedBox(height: 24),
           DropdownButtonFormField<String>(
             initialValue: _templateId,
-            decoration: const InputDecoration(labelText: 'Reusable template'),
+            decoration: const InputDecoration(
+              labelText: 'Built-in template',
+            ),
             items: [
               for (final entry in ChecklistRepository.templates.entries)
-                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+                DropdownMenuItem(
+                  value: entry.key,
+                  child: Text(entry.value),
+                ),
             ],
             onChanged: enabled
                 ? (value) {
@@ -412,9 +520,22 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: enabled
-                ? () => _start('applyTemplate', {'templateId': _templateId})
+                ? () => _start(
+                    'applyTemplate',
+                    {'templateId': _templateId},
+                  )
                 : null,
-            child: const Text('Apply template'),
+            child: const Text('Apply built-in template'),
+          ),
+          OutlinedButton(
+            onPressed: enabled ? _pickPersonalTemplate : null,
+            child: const Text('Use a personal template'),
+          ),
+          OutlinedButton(
+            onPressed: enabled && checklist.items.isNotEmpty
+                ? () => _saveTemplate(checklist)
+                : null,
+            child: const Text('Save checklist as personal template'),
           ),
           const Text(
             'Applying a template adds missing tasks without '
@@ -422,7 +543,9 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
-            onPressed: enabled && checklist.items.length < 50 ? _addItem : null,
+            onPressed: enabled && checklist.items.length < 50
+                ? _addItem
+                : null,
             icon: const Icon(Icons.add),
             label: const Text('Add checklist item'),
           ),
@@ -497,7 +620,8 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && mounted) {
           setState(() {
-            _message = 'Confirm the pending checklist request before leaving.';
+            _message =
+                'Confirm the pending checklist request before leaving.';
           });
         }
       },
@@ -518,7 +642,10 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             ],
             if (_recoveryError != null) ...[
               const SizedBox(height: 12),
-              Semantics(liveRegion: true, child: Text(_recoveryError!)),
+              Semantics(
+                liveRegion: true,
+                child: Text(_recoveryError!),
+              ),
             ],
             if (_pending != null && !_checking && !_busy) ...[
               const SizedBox(height: 12),
@@ -527,7 +654,10 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                 child: const Text('Retry same request'),
               ),
             ],
-            if (!_ready && _pending == null && !_checking && !_busy) ...[
+            if (!_ready &&
+                _pending == null &&
+                !_checking &&
+                !_busy) ...[
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _recover,
@@ -588,47 +718,73 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   }
 }
 
-class _ChecklistItemDialog extends StatefulWidget {
-  const _ChecklistItemDialog();
+class _ChecklistTextDialog extends StatefulWidget {
+  const _ChecklistTextDialog({
+    required this.title,
+    required this.label,
+    required this.minimumLength,
+    required this.maximumLength,
+    this.description,
+  });
+
+  final String title;
+  final String label;
+  final int minimumLength;
+  final int maximumLength;
+  final String? description;
 
   @override
-  State<_ChecklistItemDialog> createState() => _ChecklistItemDialogState();
+  State<_ChecklistTextDialog> createState() =>
+      _ChecklistTextDialogState();
 }
 
-class _ChecklistItemDialogState extends State<_ChecklistItemDialog> {
+class _ChecklistTextDialogState extends State<_ChecklistTextDialog> {
   final _form = GlobalKey<FormState>();
-  final _label = TextEditingController();
+  final _text = TextEditingController();
 
   @override
   void dispose() {
-    _label.dispose();
+    _text.dispose();
     super.dispose();
   }
 
   void _continue() {
     if (_form.currentState!.validate()) {
-      Navigator.of(context).pop<String>(_label.text.trim());
+      Navigator.of(context).pop<String>(_text.text.trim());
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add checklist item'),
+      title: Text(widget.title),
       content: SingleChildScrollView(
         child: Form(
           key: _form,
-          child: TextFormField(
-            controller: _label,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Task'),
-            validator: (value) {
-              final label = value?.trim() ?? '';
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.description != null) ...[
+                Text(widget.description!),
+                const SizedBox(height: 16),
+              ],
+              TextFormField(
+                controller: _text,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: widget.label,
+                ),
+                validator: (value) {
+                  final text = value?.trim() ?? '';
 
-              return label.isEmpty || (value?.length ?? 0) > 120
-                  ? 'Use 1–120 characters.'
-                  : null;
-            },
+                  return text.length < widget.minimumLength ||
+                          (value?.length ?? 0) > widget.maximumLength
+                      ? 'Use ${widget.minimumLength}–'
+                            '${widget.maximumLength} characters.'
+                      : null;
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -637,7 +793,125 @@ class _ChecklistItemDialogState extends State<_ChecklistItemDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        FilledButton(onPressed: _continue, child: const Text('Continue')),
+        FilledButton(
+          onPressed: _continue,
+          child: const Text('Continue'),
+        ),
+      ],
+    );
+  }
+}
+
+class _PersonalTemplatePicker extends StatefulWidget {
+  const _PersonalTemplatePicker({
+    required this.uid,
+    required this.repository,
+  });
+
+  final String uid;
+  final ChecklistRepository repository;
+
+  @override
+  State<_PersonalTemplatePicker> createState() =>
+      _PersonalTemplatePickerState();
+}
+
+class _PersonalTemplatePickerState extends State<_PersonalTemplatePicker> {
+  late Stream<PersonalTemplateFeed> _feed;
+
+  @override
+  void initState() {
+    super.initState();
+    _feed = widget.repository.watchTemplates(widget.uid);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Personal templates'),
+      content: SizedBox(
+        width: 440,
+        height: MediaQuery.sizeOf(context).height * 0.45,
+        child: StreamBuilder<PersonalTemplateFeed>(
+          stream: _feed,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              final error = snapshot.error;
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    error is TripFailure
+                        ? error.message
+                        : 'Personal templates could not be loaded.',
+                  ),
+                  OutlinedButton(
+                    onPressed: () {
+                      setState(() {
+                        _feed = widget.repository.watchTemplates(widget.uid);
+                      });
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              );
+            }
+
+            final feed = snapshot.data;
+
+            if (feed == null) {
+              return const Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: 'Loading personal templates',
+                ),
+              );
+            }
+
+            return ListView(
+              children: [
+                if (feed.fromCache)
+                  const Text(
+                    'Showing saved templates. Connect before applying one.',
+                  ),
+                if (feed.templates.isEmpty)
+                  const Text(
+                    'No personal templates yet. Save a trip checklist first.',
+                  )
+                else ...[
+                  const Text('Latest 25 personal templates'),
+                  for (final template in feed.templates)
+                    ExpansionTile(
+                      key: ValueKey(template.id),
+                      title: Text(template.title),
+                      subtitle: Text('${template.items.length} tasks'),
+                      children: [
+                        for (final label in template.items)
+                          ListTile(title: Text(label)),
+                        TextButton(
+                          onPressed: feed.fromCache
+                              ? null
+                              : () {
+                                  Navigator.of(context)
+                                      .pop<PersonalChecklistTemplate>(
+                                        template,
+                                      );
+                                },
+                          child: const Text('Apply this template'),
+                        ),
+                      ],
+                    ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
       ],
     );
   }

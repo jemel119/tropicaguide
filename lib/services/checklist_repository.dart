@@ -69,6 +69,67 @@ class ChecklistFeed {
   int get completedCount => items.where((item) => item.done).length;
 }
 
+class PersonalChecklistTemplate {
+  const PersonalChecklistTemplate({
+    required this.id,
+    required this.title,
+    required this.items,
+    required this.revision,
+  });
+
+  final String id;
+  final String title;
+  final List<String> items;
+  final int revision;
+
+  factory PersonalChecklistTemplate.fromMap(
+    String id,
+    Map<String, dynamic> data,
+  ) {
+    final title = data['title'];
+    final items = data['items'];
+    final revision = data['revision'];
+
+    if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(id) ||
+        data['schemaVersion'] != 1 ||
+        title is! String ||
+        title.trim().length < 2 ||
+        title.length > 80 ||
+        items is! List ||
+        items.isEmpty ||
+        items.length > 50 ||
+        items.any(
+          (item) => item is! String || item.trim().isEmpty || item.length > 120,
+        ) ||
+        items.toSet().length != items.length ||
+        revision is! int ||
+        revision < 1 ||
+        revision > 9007199254740991) {
+      throw const TripFailure(
+        'A personal template contains invalid information.',
+        terminal: true,
+      );
+    }
+
+    return PersonalChecklistTemplate(
+      id: id,
+      title: title,
+      items: List<String>.unmodifiable(items.cast<String>()),
+      revision: revision,
+    );
+  }
+}
+
+class PersonalTemplateFeed {
+  const PersonalTemplateFeed({
+    required this.templates,
+    required this.fromCache,
+  });
+
+  final List<PersonalChecklistTemplate> templates;
+  final bool fromCache;
+}
+
 class ChecklistCommand {
   ChecklistCommand({
     required this.id,
@@ -117,6 +178,8 @@ class ChecklistCommand {
         ![
           'add',
           'applyTemplate',
+          'applyPersonalTemplate',
+          'saveTemplate',
           'setDone',
           'assign',
           'remove',
@@ -130,8 +193,13 @@ class ChecklistCommand {
       );
     }
 
-    final merging = action == 'add' || action == 'applyTemplate';
-    final listAction = action == 'reset' || action == 'restore';
+    final merging = [
+      'add',
+      'applyTemplate',
+      'applyPersonalTemplate',
+    ].contains(action);
+
+    final listAction = ['reset', 'restore', 'saveTemplate'].contains(action);
 
     if ((merging && revision != null) ||
         (!merging &&
@@ -163,11 +231,13 @@ class ChecklistResult {
     required this.revision,
     required this.addedCount,
     required this.resetId,
+    this.templateId,
   });
 
   final int revision;
   final int addedCount;
   final String? resetId;
+  final String? templateId;
 }
 
 abstract class ChecklistRepository {
@@ -179,6 +249,8 @@ abstract class ChecklistRepository {
   String newRequestId(String uid);
 
   Stream<ChecklistFeed> watch(String tripId);
+
+  Stream<PersonalTemplateFeed> watchTemplates(String uid);
 
   Future<ChecklistFeed> load(String tripId);
 
@@ -211,6 +283,31 @@ class FirestoreChecklistRepository implements ChecklistRepository {
         .doc('state')
         .snapshots()
         .asyncMap((_) => load(tripId))
+        .handleError(_streamError);
+  }
+
+  @override
+  Stream<PersonalTemplateFeed> watchTemplates(String uid) {
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('checklistTemplates')
+        .orderBy('updatedAt', descending: true)
+        .limit(25)
+        .snapshots(includeMetadataChanges: true)
+        .map(
+          (snapshot) => PersonalTemplateFeed(
+            templates: List.unmodifiable(
+              snapshot.docs.map(
+                (document) => PersonalChecklistTemplate.fromMap(
+                  document.id,
+                  document.data(),
+                ),
+              ),
+            ),
+            fromCache: snapshot.metadata.isFromCache,
+          ),
+        )
         .handleError(_streamError);
   }
 
@@ -418,21 +515,39 @@ class FirestoreChecklistRepository implements ChecklistRepository {
       final revision = result['resultRevision'];
       final addedCount = result['addedCount'];
       final resetId = result['resetId'];
+      final templateId = result['templateId'];
       final expectedRevision = command.expectedRevision;
+      final savingTemplate = command.action == 'saveTemplate';
 
-      if (revision is! int ||
-          revision < 0 ||
-          revision > 9007199254740991 ||
-          addedCount is! int ||
-          addedCount < 0 ||
-          addedCount > 50 ||
-          (resetId != null &&
-              (resetId is! String ||
-                  !RegExp(r'^[a-f0-9]{64}$').hasMatch(resetId))) ||
+      final invalidRevision =
+          revision is! int || revision < 0 || revision > 9007199254740991;
+
+      final invalidCounts =
+          addedCount is! int || addedCount < 0 || addedCount > 50;
+
+      final invalidResetId =
+          resetId != null &&
+          (resetId is! String || !RegExp(r'^[a-f0-9]{64}$').hasMatch(resetId));
+
+      final invalidTemplateId =
+          templateId != null &&
+          (templateId is! String ||
+              !RegExp(r'^[a-f0-9]{64}$').hasMatch(templateId));
+
+      if (invalidRevision ||
+          invalidCounts ||
+          invalidResetId ||
+          invalidTemplateId ||
           (command.action == 'reset' && resetId == null) ||
-          (expectedRevision != null && revision <= expectedRevision) ||
+          (savingTemplate &&
+              (templateId == null ||
+                  revision != expectedRevision ||
+                  addedCount != 0)) ||
+          (!savingTemplate &&
+              expectedRevision != null &&
+              revision <= expectedRevision) ||
           (['reset', 'restore'].contains(command.action) &&
-              revision != expectedRevision! + 1)) {
+              (expectedRevision == null || revision != expectedRevision + 1))) {
         throw const TripFailure(
           'The checklist result could not be confirmed. '
           'Retry the same request.',
@@ -443,6 +558,7 @@ class FirestoreChecklistRepository implements ChecklistRepository {
         revision: revision,
         addedCount: addedCount,
         resetId: resetId as String?,
+        templateId: templateId as String?,
       );
     } on TripFailure {
       rethrow;

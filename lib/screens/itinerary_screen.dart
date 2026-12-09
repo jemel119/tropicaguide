@@ -296,21 +296,13 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
     );
   }
 
-  Future<void> _reorder(int oldIndex, int newIndex) async {
-    if (!_canChange) {
+  Future<void> _reorderItem(int oldIndex, int newIndex) async {
+    if (!_canChange || oldIndex == newIndex) {
       return;
     }
 
     final itinerary = _itinerary!;
     final ids = itinerary.stops.map((stop) => stop.id).toList();
-
-    if (newIndex > oldIndex) {
-      newIndex -= 1;
-    }
-
-    if (oldIndex == newIndex) {
-      return;
-    }
 
     final moved = ids.removeAt(oldIndex);
     ids.insert(newIndex, moved);
@@ -395,7 +387,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
       return;
     }
 
-    _reorder(index, direction > 0 ? index + 2 : index - 1);
+    _reorderItem(index, target);
   }
 
   Widget _notice(String text) {
@@ -519,7 +511,7 @@ class _ItineraryScreenState extends State<ItineraryScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                       buildDefaultDragHandles: false,
                       itemCount: itinerary.stops.length,
-                      onReorder: _reorder,
+                      onReorderItem: _reorderItem,
                       itemBuilder: (context, index) {
                         final stop = itinerary.stops[index];
 
