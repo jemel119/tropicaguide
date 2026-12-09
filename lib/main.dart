@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 
 import 'firebase_options.dart';
@@ -9,6 +10,7 @@ import 'screens/auth_screen.dart';
 import 'screens/checklist_screen.dart';
 import 'screens/invitations_screen.dart';
 import 'screens/itinerary_screen.dart';
+import 'screens/media_screen.dart';
 import 'screens/packing_screen.dart';
 import 'screens/recommendations_screen.dart';
 import 'screens/trip_delete_screen.dart';
@@ -19,6 +21,7 @@ import 'services/auth_service.dart';
 import 'services/checklist_repository.dart';
 import 'services/collaboration_repository.dart';
 import 'services/itinerary_repository.dart';
+import 'services/media_repository.dart';
 import 'services/packing_repository.dart';
 import 'services/profile_repository.dart';
 import 'services/recommendation_apply_repository.dart';
@@ -53,6 +56,7 @@ Future<void> main() async {
             FirestoreRecommendationApplyRepository(firestore),
         tripUpdates: FirestoreTripUpdateRepository(firestore),
         tripDeletions: FirestoreTripDeleteRepository(firestore),
+        media: CloudStorageMediaRepository(FirebaseStorage.instance),
       ),
     );
   } catch (_) {
@@ -74,6 +78,7 @@ class TropicaGuideApp extends StatelessWidget {
     this.recommendationApplications,
     this.tripUpdates,
     this.tripDeletions,
+    this.media,
   });
 
   final AuthService auth;
@@ -87,6 +92,7 @@ class TropicaGuideApp extends StatelessWidget {
   final RecommendationApplyRepository? recommendationApplications;
   final TripUpdateRepository? tripUpdates;
   final TripDeleteRepository? tripDeletions;
+  final MediaRepository? media;
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +144,7 @@ class TropicaGuideApp extends StatelessWidget {
             auth: auth,
             profiles: profiles,
             trips: trips,
+            user: user,
             itineraries: itineraries,
             collaboration: collaboration,
             packing: packing,
@@ -146,12 +153,23 @@ class TropicaGuideApp extends StatelessWidget {
             recommendationApplications: recommendationApplications,
             tripUpdates: tripUpdates,
             tripDeletions: tripDeletions,
-            user: user,
+            media: media,
           );
         },
       ),
     );
   }
+}
+
+enum _TripDestination {
+  itinerary,
+  edit,
+  members,
+  packing,
+  checklist,
+  recommendations,
+  cover,
+  delete,
 }
 
 class SignedInHome extends StatefulWidget {
@@ -169,11 +187,13 @@ class SignedInHome extends StatefulWidget {
     this.recommendationApplications,
     this.tripUpdates,
     this.tripDeletions,
+    this.media,
   });
 
   final AuthService auth;
   final ProfileRepository profiles;
   final TripRepository trips;
+  final AuthUser user;
   final ItineraryRepository? itineraries;
   final CollaborationRepository? collaboration;
   final PackingRepository? packing;
@@ -182,7 +202,7 @@ class SignedInHome extends StatefulWidget {
   final RecommendationApplyRepository? recommendationApplications;
   final TripUpdateRepository? tripUpdates;
   final TripDeleteRepository? tripDeletions;
-  final AuthUser user;
+  final MediaRepository? media;
 
   @override
   State<SignedInHome> createState() => _SignedInHomeState();
@@ -190,6 +210,23 @@ class SignedInHome extends StatefulWidget {
 
 class _SignedInHomeState extends State<SignedInHome> {
   int _selected = 0;
+
+  Future<void> _openProfilePhoto() async {
+    final media = widget.media;
+
+    if (media == null) {
+      return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => MediaScreen(
+          uid: widget.user.uid,
+          repository: media,
+        ),
+      ),
+    );
+  }
 
   Future<void> _openTrip(String tripId) async {
     final itineraries = widget.itineraries;
@@ -200,175 +237,177 @@ class _SignedInHomeState extends State<SignedInHome> {
     final applications = widget.recommendationApplications;
     final tripUpdates = widget.tripUpdates;
     final tripDeletions = widget.tripDeletions;
+    final media = widget.media;
 
     if (itineraries == null) {
       return;
     }
 
-    String? destination = 'itinerary';
+    final destination = await showModalBottomSheet<_TripDestination>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        void choose(_TripDestination value) {
+          Navigator.of(sheetContext).pop(value);
+        }
 
-    if (collaboration != null) {
-      destination = await showModalBottomSheet<String>(
-        context: context,
-        showDragHandle: true,
-        builder: (context) {
-          return SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.route_outlined),
+                  title: const Text('Open itinerary'),
+                  onTap: () => choose(_TripDestination.itinerary),
+                ),
+                if (tripUpdates != null)
                   ListTile(
-                    leading: const Icon(Icons.event_note_outlined),
-                    title: const Text('Open itinerary'),
-                    onTap: () {
-                      Navigator.pop(context, 'itinerary');
-                    },
+                    leading: const Icon(Icons.edit_outlined),
+                    title: const Text('Edit trip'),
+                    onTap: () => choose(_TripDestination.edit),
                   ),
-                  if (tripUpdates != null)
-                    ListTile(
-                      leading: const Icon(Icons.edit_outlined),
-                      title: const Text('Edit trip'),
-                      onTap: () {
-                        Navigator.pop(context, 'edit');
-                      },
-                    ),
+                if (collaboration != null)
                   ListTile(
                     leading: const Icon(Icons.group_outlined),
                     title: const Text('Trip members'),
-                    onTap: () {
-                      Navigator.pop(context, 'members');
-                    },
+                    onTap: () => choose(_TripDestination.members),
                   ),
-                  if (packing != null)
-                    ListTile(
-                      leading: const Icon(Icons.backpack_outlined),
-                      title: const Text('Shared packing'),
-                      onTap: () {
-                        Navigator.pop(context, 'packing');
-                      },
-                    ),
-                  if (checklists != null)
-                    ListTile(
-                      leading: const Icon(Icons.checklist_outlined),
-                      title: const Text('Trip checklist'),
-                      onTap: () {
-                        Navigator.pop(context, 'checklist');
-                      },
-                    ),
-                  if (recommendations != null && applications != null)
-                    ListTile(
-                      leading: const Icon(Icons.auto_awesome_outlined),
-                      title: const Text('Plan comparison'),
-                      onTap: () {
-                        Navigator.pop(context, 'recommendations');
-                      },
-                    ),
-                  if (tripDeletions != null)
-                    ListTile(
-                      leading: const Icon(Icons.delete_outline),
-                      title: const Text('Delete trip'),
-                      onTap: () {
-                        Navigator.pop(context, 'delete');
-                      },
-                    ),
-                ],
-              ),
+                if (packing != null && collaboration != null)
+                  ListTile(
+                    leading: const Icon(Icons.backpack_outlined),
+                    title: const Text('Shared packing'),
+                    onTap: () => choose(_TripDestination.packing),
+                  ),
+                if (checklists != null && collaboration != null)
+                  ListTile(
+                    leading: const Icon(Icons.checklist_outlined),
+                    title: const Text('Trip checklist'),
+                    onTap: () => choose(_TripDestination.checklist),
+                  ),
+                if (recommendations != null && applications != null)
+                  ListTile(
+                    leading: const Icon(Icons.compare_arrows_outlined),
+                    title: const Text('Plan comparison'),
+                    onTap: () => choose(_TripDestination.recommendations),
+                  ),
+                if (media != null)
+                  ListTile(
+                    leading: const Icon(Icons.image_outlined),
+                    title: const Text('Trip cover'),
+                    onTap: () => choose(_TripDestination.cover),
+                  ),
+                if (tripDeletions != null)
+                  ListTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: const Text('Delete trip'),
+                    onTap: () => choose(_TripDestination.delete),
+                  ),
+              ],
             ),
-          );
-        },
-      );
-    }
+          ),
+        );
+      },
+    );
 
     if (!mounted || destination == null) {
       return;
     }
 
-    if (destination == 'edit' && tripUpdates != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (context) => TripEditorScreen(
-            uid: widget.user.uid,
-            tripId: tripId,
-            updates: tripUpdates,
-            itineraries: itineraries,
-          ),
-        ),
-      );
-    } else if (destination == 'delete' && tripDeletions != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (context) => TripDeleteScreen(
-            uid: widget.user.uid,
-            tripId: tripId,
-            deletions: tripDeletions,
-            itineraries: itineraries,
-          ),
-        ),
-      );
-    } else if (destination == 'members' && collaboration != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (context) => TripMembersScreen(
-            uid: widget.user.uid,
-            tripId: tripId,
-            collaboration: collaboration,
-            itineraries: itineraries,
-          ),
-        ),
-      );
-    } else if (destination == 'packing' &&
-        packing != null &&
-        collaboration != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (context) => PackingScreen(
-            uid: widget.user.uid,
-            tripId: tripId,
-            packing: packing,
-            itineraries: itineraries,
-            collaboration: collaboration,
-          ),
-        ),
-      );
-    } else if (destination == 'checklist' &&
-        checklists != null &&
-        collaboration != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (context) => ChecklistScreen(
-            uid: widget.user.uid,
-            tripId: tripId,
-            checklists: checklists,
-            itineraries: itineraries,
-            collaboration: collaboration,
-          ),
-        ),
-      );
-    } else if (destination == 'recommendations' &&
-        recommendations != null &&
-        applications != null) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (context) => RecommendationsScreen(
-            uid: widget.user.uid,
-            tripId: tripId,
-            recommendations: recommendations,
-            applications: applications,
-            itineraries: itineraries,
-          ),
-        ),
-      );
-    } else {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (context) => ItineraryScreen(
-            uid: widget.user.uid,
-            tripId: tripId,
-            repository: itineraries,
-          ),
-        ),
-      );
+    final Widget screen;
+
+    switch (destination) {
+      case _TripDestination.itinerary:
+        screen = ItineraryScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          itineraries: itineraries,
+        );
+      case _TripDestination.edit:
+        if (tripUpdates == null) {
+          return;
+        }
+
+        screen = TripEditorScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          itineraries: itineraries,
+          updates: tripUpdates,
+        );
+      case _TripDestination.members:
+        if (collaboration == null) {
+          return;
+        }
+
+        screen = TripMembersScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          collaboration: collaboration,
+          itineraries: itineraries,
+        );
+      case _TripDestination.packing:
+        if (packing == null || collaboration == null) {
+          return;
+        }
+
+        screen = PackingScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          packing: packing,
+          itineraries: itineraries,
+          collaboration: collaboration,
+        );
+      case _TripDestination.checklist:
+        if (checklists == null || collaboration == null) {
+          return;
+        }
+
+        screen = ChecklistScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          checklists: checklists,
+          itineraries: itineraries,
+          collaboration: collaboration,
+        );
+      case _TripDestination.recommendations:
+        if (recommendations == null || applications == null) {
+          return;
+        }
+
+        screen = RecommendationsScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          recommendations: recommendations,
+          applications: applications,
+          itineraries: itineraries,
+        );
+      case _TripDestination.cover:
+        if (media == null) {
+          return;
+        }
+
+        screen = MediaScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          repository: media,
+          itineraries: itineraries,
+        );
+      case _TripDestination.delete:
+        if (tripDeletions == null) {
+          return;
+        }
+
+        screen = TripDeleteScreen(
+          uid: widget.user.uid,
+          tripId: tripId,
+          itineraries: itineraries,
+          deletions: tripDeletions,
+        );
     }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
   }
 
   @override
@@ -382,9 +421,7 @@ class _SignedInHomeState extends State<SignedInHome> {
           TripsScreen(
             uid: widget.user.uid,
             trips: widget.trips,
-            onOpenTrip: widget.itineraries == null
-                ? null
-                : _openTrip,
+            onOpenTrip: widget.itineraries == null ? null : _openTrip,
           ),
           AccountScreen(
             auth: widget.auth,
@@ -394,10 +431,18 @@ class _SignedInHomeState extends State<SignedInHome> {
           if (collaboration != null)
             InvitationsScreen(
               uid: widget.user.uid,
-              repository: collaboration,
+              collaboration: collaboration,
             ),
         ],
       ),
+      floatingActionButton: _selected == 1 && widget.media != null
+          ? FloatingActionButton.extended(
+              onPressed: _openProfilePhoto,
+              icon: const Icon(Icons.portrait_outlined),
+              label: const Text('Profile photo'),
+              tooltip: 'View or change your profile photo',
+            )
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selected,
         onDestinationSelected: (value) {
